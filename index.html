@@ -793,8 +793,10 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 
 <script>
 const APP_VER = '202612231313';
-(async () => { try{ if(!/github\.io$/.test(location.hostname)) return; const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
-  if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} })();
+async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
+  const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
+  if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
+verCheck(true); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') verCheck(false); }); setInterval(() => verCheck(false), 10 * 60 * 1000);
 
 /* =============== الإعداد ===============
    لربط المنصة بجدول Google: الصقي رابط تطبيق Apps Script (ينتهي بـ /exec) بين علامتي التنصيص.
