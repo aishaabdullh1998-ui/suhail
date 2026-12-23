@@ -771,7 +771,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 /* =============== الإعداد ===============
    لربط المنصة بجدول Google: الصقي رابط تطبيق Apps Script (ينتهي بـ /exec) بين علامتي التنصيص.
    إن بقي فارغًا تعمل المنصة كاملة، ويُحفظ التقدّم في الهاتف فقط ولا يصل إلى الجدول. */
-const CONFIG = { api: "", teacherName: "أ. عائشة بنت عبدالله البروانية" };
+const CONFIG = { api: "https://script.google.com/macros/s/AKfycbzWBl0GqILqVdLeb5vIo8jxWKHUlkl1uH57deJl1jL_w0mCxNEWW149MIhjRqui2bfuwg/exec", teacherName: "أ. عائشة بنت عبدالله البروانية" };
 
 {
 const C = JSON.parse(document.getElementById('content').textContent);
@@ -1288,8 +1288,7 @@ function startForm(){ return AUTH === 'login' ? `
 let CLSQ = {code:'', info:null, busy:false};
 const LOCALT = 'mirsal-local-classes';
 // صفّ المعلّمة مضمَّن في المنصّة ليعمل رمزه من أيّ جهاز حتى قبل ربط جوجل شيت
-const SEEDCLS = {teachers:[],
-  classes:[{code:'R4TK7', grade:4, sec:'٣', tid:'t-aisha', teacher:'أ. عائشة البروانية', school:'مدرسة الصلاح للصفوف (١-٤)', gov:'شمال الشرقية', grp:'سُهيل'}]};
+const SEEDCLS = {teachers:[], classes:[]};
 const localCls = () => { let d; try{ d = JSON.parse(localStorage.getItem(LOCALT)) || {teachers:[], classes:[]}; }catch(e){ d = {teachers:[], classes:[]}; }
   for(const t of SEEDCLS.teachers) if(!d.teachers.some(x => x.user === t.user)) d.teachers.push(t);
   for(const c of SEEDCLS.classes) if(!d.classes.some(x => x.code === c.code)) d.classes.push(c);
