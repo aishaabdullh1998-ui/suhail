@@ -41,7 +41,10 @@ const TCOLS = [
   ['key','المفتاح'], ['id','المعرّف'], ['cls','رمز الصف'], ['text','النص'], ['tl','درجة النص'], ['n','ترتيب النص'], ['qi','رقم السؤال'],
   ['p','العملية (١-٤)'], ['t','نوع السؤال'], ['try','رقم المحاولة'], ['ok','صحيحة (١/٠)'], ['hint','بعد التلميح (١/٠)'], ['sec','الثواني'], ['date','التاريخ'], ['sk','المهارة الدقيقة'], ['su','بعد حوار سُهيل (١/٠)'], ['sus','خطوات الحوار (١ = صحيحة من أوّل مرّة)']
 ];
-const ACOLS = ['المفتاح','الاسم','الصف','النص','السؤال','الإجابة','التاريخ','تقييم المعلّمة'];
+const ACOLS = ['المفتاح','الاسم','الصف','النص','السؤال','الإجابة','التاريخ','تقييم المعلّمة','ملاحظة المعلّمة','رمز الصف'];
+const GRADES = ['٠ لا يجيب','١ يجيب دون دليل','٢ يجيب بدليل من النص','٣ يجيب بدليل ويعلّل'];
+function ansSheet_() { const a = sh_('إجابات مكتوبة'); if (String(a.getRange(1, 9).getValue()) !== ACOLS[8]) a.getRange(1, 9, 1, 2).setValues([[ACOLS[8], ACOLS[9]]]).setFontWeight('bold').setBackground('#f3ead9'); return a; }
+const gnum_ = v => { const i = GRADES.indexOf(String(v)); if (i > -1) return i; const m = String(v).match(/^[0-9٠-٩]/); return m ? '0123456789٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]) % 10 : null; };
 const P = {1:'أجد المعلومة', 2:'أستنتج', 3:'أحلّل وأربط', 4:'أقيّم وأبدع'};
 const SKN = {d:'المعلومة الصريحة', w:'معنى الكلمة من السياق', c:'السبب والنتيجة', f:'المشاعر والدوافع', i:'ما لم يُقَل صراحة',
   m:'الفكرة والربط', s:'بناء النص', a:'الصورة الفنية', k:'المقارنة', o:'تتبّع الأحداث',
@@ -68,7 +71,7 @@ function setup() {
   Logger.log('جدول البيانات: ' + ss_().getUrl());
   make_('الطلاب', COLS.map(c => c[1]), 1);
   const a = make_('إجابات مكتوبة', ACOLS, 1);
-  a.getRange('H2:H5000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['٠ لا يجيب','١ يجيب دون دليل','٢ يجيب بدليل من النص','٣ يجيب بدليل ويعلّل'], true).build());
+  a.getRange('H2:H5000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(GRADES, true).build());
   make_('سجلّ القراءة', LCOLS.map(c => c[1]), 2);
   make_('المحاولات', TCOLS.map(c => c[1]), 1);
   make_('قلم القارئ', ['المفتاح','الاسم','المدرسة','النص','الجملة','لماذا اختارها','ملاحظته','التاريخ'], 1);
@@ -147,11 +150,14 @@ function doGet(e) {
     // الكتب المقروءة في الصفّ
     sh_('سجلّ القراءة').getDataRange().getValues().slice(1).forEach(r => { const key = String(r[0]), id = String(r[1]), c = clsOf[id]; if (!c) return;
       const b = box(c), tid = key.split('|')[1] || ''; b.books++; b.titles[tid] = b.titles[tid] || { t: String(r[3] || ''), n: 0 }; b.titles[tid].n++; });
+    const ANS = {};
+    ansSheet_().getDataRange().getValues().slice(1).forEach(r => { const key = String(r[0]), c = clsOf[key.split('|')[0]]; if (!c) return;
+      (ANS[c] = ANS[c] || []).push({ key, name: String(r[1]), text: String(r[3]), q: String(r[4]), a: String(r[5]), date: r[6] instanceof Date ? Utilities.formatDate(r[6], 'Asia/Muscat', 'yyyy-MM-dd') : String(r[6]), g: String(r[7]) === '' ? null : gnum_(r[7]), note: String(r[8] || '') }); });
     const avg = (list, k) => { const v2 = list.filter(x => x[k] !== '' && x[k] !== undefined && x[k] !== null).map(x => Number(x[k])); return v2.length ? v2.reduce((a, b) => a + b, 0) / v2.length : null; };
     return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
       const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
       return { ...c, students: st.map(x => ({ name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent })),
-        pr: b.pr, sk: b.sk, all: b.all, books: b.books, top,
+        pr: b.pr, sk: b.sk, all: b.all, books: b.books, top, answers: ANS[c.code] || [],
         pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
   if (p.action === 'login') {
@@ -175,6 +181,17 @@ function doPost(e) {
     if (b.action === 'register') return out_(register_(b));
     if (b.action === 'treg') return out_(treg_(b));
     if (b.action === 'tcls') return out_(tcls_(b));
+    if (b.action === 'tgrade') {
+      const t = teacher_(b.user, b.pass); if (!t) return out_({ ok: false });
+      const codes = new Set(allCls_().filter(c => c.tid === t.tid).map(c => c.code));
+      const id = String(b.key || '').split('|')[0];
+      const st = rows_(sh_('الطلاب'), COLS).find(x => String(x.id) === id);
+      if (!st || !codes.has(String(st.cls))) return out_({ ok: false });
+      const a = ansSheet_(); const k = a.getRange(1, 1, Math.max(a.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
+      const i = k.indexOf(String(b.key)); if (i < 1) return out_({ ok: false });
+      const g = Number(b.g); a.getRange(i + 1, 8, 1, 3).setValues([[g >= 0 && g <= 3 ? GRADES[g] : '', String(b.note || '').slice(0, 300), String(st.cls)]]);
+      return out_({ ok: true });
+    }
     if (b.action !== 'sync' || !b.row || !b.row.id) return out_({ error: 'bad request' });
 
     const s = sh_('الطلاب');
@@ -185,9 +202,11 @@ function doPost(e) {
     const at = ids.indexOf(String(b.row.id));
     if (at > 0) s.getRange(at + 1, 1, 1, COLS.length).setValues(vals); else s.appendRow(vals[0]);
 
-    const a = sh_('إجابات مكتوبة');
+    const a = ansSheet_();
     const keys = new Set(a.getRange(1, 1, Math.max(a.getLastRow(), 1), 1).getValues().map(r => String(r[0])));
-    (b.answers || []).forEach(x => { if (!keys.has(x.key)) a.appendRow([x.key, x.name, x.grade, x.text, x.q, x.a, x.date, '']); });
+    (b.answers || []).forEach(x => { if (!keys.has(x.key)) a.appendRow([x.key, x.name, x.grade, x.text, x.q, x.a, x.date, '', '', x.cls || '']); });
+    const myk = String(b.row.id) + '|', fb = [];
+    a.getDataRange().getValues().slice(1).forEach(r => { if (String(r[0]).indexOf(myk) === 0 && String(r[7]) !== '') fb.push({ key: String(r[0]), g: gnum_(r[7]), note: String(r[8] || '') }); });
 
     const l = sh_('سجلّ القراءة');
     if (b.log && b.log.length) {
@@ -222,7 +241,7 @@ function doPost(e) {
       const row = [b.row.user, b.row.pass, b.row.id, b.row.name, b.row.school, JSON.stringify(b.state), new Date()];
       if (i > 0) ac.getRange(i + 1, 1, 1, 7).setValues([row]); else ac.appendRow(row);
     }
-    return out_({ ok: true });
+    return out_({ ok: true, fb });
   } catch (err) {
     return out_({ error: String(err) });
   } finally {

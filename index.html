@@ -71,6 +71,10 @@ input[type=text],input[type=tel],input[type=password],input:not([type]),select,t
 .tform{background:var(--paper);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:12px}
 .tform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#6c6660}
 .tform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fbcard{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}.fbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.fbh h2{font-size:17px;font-weight:500;margin:0}.fbnew{background:#a8594a;color:#fff;border-radius:999px;font-size:11px;padding:0 8px}
+.fbi{border-top:1px dashed var(--line);padding:11px 0 6px}.fbi:first-of-type{border-top:0;padding-top:0}.fbt{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6c6660;margin-bottom:3px}.fbs{display:flex;gap:2px}.fbp{font-size:12px;color:#9a9086}.fbq{font-size:13.5px;color:#3c5a73;margin-bottom:6px}.fba{font-family:Amiri,serif;font-size:17px;line-height:1.8;background:#f6eedf;border-radius:12px;padding:5px 12px;margin-bottom:6px}.fbl{font-size:13px;font-weight:500;color:#3f7a55;margin:2px 0 6px}.fbn{background:#e3f1e6;border-radius:12px;padding:7px 11px;font-size:13.5px;line-height:1.7}.fbn i{font-style:normal;font-size:11.5px;color:#3f7a55;margin-left:6px}
+.dk-ans{border-top:1px dashed var(--line);padding:12px 0 4px}.dk-ans:first-of-type{border-top:0;padding-top:0}.dk-who{display:flex;justify-content:space-between;font-size:12.5px;color:#6c6660;margin-bottom:4px}.dk-who b{color:var(--navy,#26384a);font-weight:500;font-size:14px}.dk-q{font-size:13px;color:#3c5a73;margin-bottom:6px}.dk-a{font-family:Amiri,serif;font-size:18px;line-height:1.8;background:#f6eedf;border-radius:12px;padding:6px 12px;margin-bottom:8px;white-space:pre-wrap}
+.dk-gr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.dk-g{border:1.5px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font:inherit;font-size:11px;line-height:1.35;background:#fff;color:#26384a;cursor:pointer}.dk-g b{display:block;font-size:15px;font-weight:600}.dk-g.on{background:#26384a;color:#fcf8f2;border-color:#26384a}.dk-note{display:flex;gap:6px}.dk-note input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}.dk-h .dk-badge{background:#a8594a;color:#fff;border-radius:999px;font-size:11.5px;padding:1px 9px;margin-right:6px;font-weight:400}.dk-more summary{cursor:pointer;font-size:13px;color:#a8594a;margin-top:8px}
 .ttabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.ttab{flex:none;border:1.5px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;background:var(--paper);white-space:nowrap;color:var(--deep);cursor:pointer}.ttab.on{background:#26384a;color:#fcf8f2;border-color:#26384a}.ttab bdi{letter-spacing:1px;font-weight:600;margin-right:4px}.tform[hidden]{display:none}
 .dk-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:620px){.dk-kpis{grid-template-columns:repeat(4,1fr)}}.dk-kp{border-radius:16px;padding:12px 12px 10px;color:#2f2d2b}.dk-kp b{display:block;font-size:28px;font-weight:600;line-height:1.1;color:#26384a}.dk-kp span{font-size:12.5px}.dk-kp small{display:block;font-size:11px;color:#5e5a55;margin-top:2px}
 .dk-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}.dk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.dk-h h2{font-size:17px;font-weight:500;margin:0}.dk-h span{font-size:12px;color:#6c6660}
@@ -981,7 +985,7 @@ function sheetRow(st){
 }
 function answers(st){
   const out = [];
-  Object.entries(st.results || {}).forEach(([tid,r]) => (r.open || []).forEach(o => out.push({key:`${st.id}|${tid}|${o.qi}`, id:st.id, name:st.name, grade:st.grade, text:textById(tid)?.title || tid, q:o.q, a:o.a, date:r.date})));
+  Object.entries(st.results || {}).forEach(([tid,r]) => (r.open || []).forEach(o => out.push({key:`${st.id}|${tid}|${o.qi}`, id:st.id, name:st.name, grade:st.grade, cls:st.cls || '', text:textById(tid)?.title || tid, q:o.q, a:o.a, date:r.date})));
   return out;
 }
 async function sync(){ if(S.me && S.me.preview) return;
@@ -989,7 +993,9 @@ async function sync(){ if(S.me && S.me.preview) return;
   if(!CONFIG.api || !S.me || S.me.guest) return;
   const q = (S.me.queue || []).slice(), body = JSON.stringify({action:'sync', row:sheetRow(S.me), answers:answers(S.me), log:readLog(S.me), attempts:q, pens:pensOut(S.me), state:(({queue, photo, ...rest}) => rest)(S.me)});
   try{ const res = await fetch(CONFIG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); const j = await res.json();
-    if(j.ok){ S.me.queue = (S.me.queue || []).slice(q.length); store(); } }
+    if(j.ok){ S.me.queue = (S.me.queue || []).slice(q.length);
+      if(Array.isArray(j.fb)){ const old = S.me.fb || {}; let nw = false; const fb = {}; j.fb.forEach(x => { fb[x.key] = {g:x.g, note:x.note}; const o = old[x.key]; if(!o || o.g !== x.g || o.note !== x.note) nw = true; }); S.me.fb = fb; if(nw) S.me.fbNew = true; if(nw && (location.hash === '#me')) render(); }
+      store(); } }
   catch(e){ try{ await fetch(CONFIG.api, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); }catch(err){} }
 }
 let POSTOPEN = null;
@@ -1333,6 +1339,7 @@ function bindCls(){ const i = $('#clsin'); if(!i) return; i.addEventListener('in
 
 /* ---------- لوحة المعلّمة ---------- */
 const TKEY = 'mirsal-teacher';
+let TG = {};
 let TCH = (() => { try{ return JSON.parse(localStorage.getItem(TKEY)); }catch(e){ return null; } })(), TDATA = null, TAUTH = 'new', TOPEN = null, TCRED = false, TSHOW = null;
 const saveT = () => { try{ TCH ? localStorage.setItem(TKEY, JSON.stringify(TCH)) : localStorage.removeItem(TKEY); }catch(e){} };
 let TLOADING = false, TFAIL = false; const TDKEY = 'suhail-tdata';
@@ -1440,7 +1447,49 @@ function tDash(c){
    <div class="dk-lg"><span class="dk-dot" style="background:#3f7a55"></span>نشط · <span class="dk-dot" style="background:#e0a93b"></span>لم يقرأ منذ ٤ أيّام · <span class="dk-dot" style="background:#a8594a"></span>لم يبدأ أو انقطع أسبوعًا<br>«الآن» تظهر بعد ٤ نصوص: متوسّط آخر ثلاثة.</div>
    ${open ? `<table class="dk-tbl" style="margin-top:12px"><tr><th>الطالب</th><th>اسم المستخدم</th><th>الرقم السرّي</th></tr>${rows.map(s => `<tr><td class="n">${esc(s.name)}</td><td class="u">${esc(s.user)}</td><td class="u">${esc(s.pass)}</td></tr>`).join('')}</table>` : ''}
    <div class="dk-btns"><button class="btn small" data-act="tprint" data-v="${esc(c.code)}">اطبعي بطاقات الدخول</button><button class="btn small ghost" data-act="tcsv" data-v="${esc(c.code)}">نزّلي القائمة</button><button class="linkish" data-act="tcred" data-v="${esc(c.code)}">${open ? 'إخفاء أرقام الدخول' : 'أرقام الدخول'}</button></div></div>`;
-  return kp + bars + sw + tb + tbl;
+  const ans = (c.answers || []).slice();
+  const card = a => { const sel = TG[a.key] ? TG[a.key].g : a.g, note = TG[a.key] ? TG[a.key].note : (a.note || ''); return `<div class="dk-ans" data-key="${esc(a.key)}">
+    <div class="dk-who"><b>${esc(a.name)}</b><span>${esc(plainTitle(a.text || ''))} · ${tAgoTxt(tAgo(a.date))}</span></div>
+    <div class="dk-q">${esc(a.q)}</div><div class="dk-a">${esc(a.a)}</div>
+    <div class="dk-gr">${['لا يجيب','دون دليل','بدليل من النص','بدليل ويعلّل'].map((l, g) => `<button type="button" class="dk-g${sel === g ? ' on' : ''}" data-act="tg" data-v="${g}" data-k="${esc(a.key)}"><b>${AR(g)}</b>${l}</button>`).join('')}</div>
+    <div class="dk-note"><input data-note="${esc(a.key)}" value="${esc(note)}" placeholder="كلمة للطالب (اختياري)" maxlength="300"><button type="button" class="btn small" data-act="tgsave" data-k="${esc(a.key)}">حفظ</button></div></div>`; };
+  const todo = ans.filter(a => a.g === null || a.g === undefined).sort((x, y) => (x.date || '') < (y.date || '') ? -1 : 1);
+  const done = ans.filter(a => !(a.g === null || a.g === undefined)).sort((x, y) => (y.date || '') < (x.date || '') ? -1 : 1);
+  const ac = ans.length ? `<div class="dk-card"><div class="dk-h"><h2>إجابات تنتظر تقييمك${todo.length ? `<span class="dk-badge">${AR(todo.length)}</span>` : ''}</h2><span>الأقدم أوّلًا</span></div>
+    ${todo.length ? todo.map(card).join('') : '<p class="sub" style="margin:0">قيّمتِ كلّ الإجابات. أحسنتِ!</p>'}
+    ${done.length ? `<details class="dk-more"><summary>إجابات قيّمتِها (${AR(done.length)})</summary>${done.map(card).join('')}</details>` : ''}</div>` : '';
+  return kp + bars + sw + ac + tb + tbl;
+}
+
+const GRN = ['تحتاج الإجابة إلى محاولة أخرى', 'إجابتك تحتاج إلى دليل من النص', 'إجابتك فيها دليل من النص', 'إجابتك فيها دليل وتعليل'];
+const starSvg = on => `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${on ? '#e8c26a' : '#e9dfd2'}"/></svg>`;
+function fbCard(st){
+  const list = [];
+  Object.entries(st.results || {}).forEach(([tid, r]) => (r.open || []).forEach(o => list.push({key:`${st.id}|${tid}|${o.qi}`, tid, q:o.q, a:o.a, date:r.date})));
+  if(!list.length) return '';
+  list.sort((x, y) => (y.date || '') < (x.date || '') ? -1 : 1);
+  const fb = st.fb || {}, isNew = !!st.fbNew;
+  if(isNew) setTimeout(() => { if(S.me){ S.me.fbNew = false; store(); } }, 1500);
+  return `<div class="fbcard"><div class="fbh"><h2>ملاحظات معلّمتي</h2>${isNew ? '<span class="fbnew">جديد</span>' : ''}</div>
+   ${list.slice(0, 8).map(x => { const f = fb[x.key], t = textById(x.tid); return `<div class="fbi">
+    <div class="fbt"><span>${esc(t ? plainTitle(t.title) : '')}</span>${f && f.g !== null && f.g !== undefined ? `<span class="fbs">${[1,2,3].map(k => starSvg(k <= f.g)).join('')}</span>` : '<span class="fbp">لم تُقيَّم بعد</span>'}</div>
+    <div class="fbq">${esc(x.q)}</div>
+    ${f && f.g !== null && f.g !== undefined ? `<div class="fba">${esc(x.a)}</div><div class="fbl">${GRN[f.g] || ''}</div>${f.note ? `<div class="fbn"><i>المعلّمة:</i>${esc(f.note)}</div>` : ''}` : ''}
+   </div>`; }).join('')}</div>`;
+}
+
+async function tGrade(k, btn){
+  const inp = document.querySelector(`[data-note="${CSS.escape(k)}"]`), cur = TG[k] || {};
+  let ansObj = null; (TDATA.classes || []).forEach(c => (c.answers || []).forEach(x => { if(x.key === k) ansObj = x; }));
+  const g = cur.g !== undefined ? cur.g : (ansObj ? ansObj.g : null), note = inp ? inp.value.trim() : '';
+  if(g === null || g === undefined){ toast('اختاري درجةً أوّلًا.'); return; }
+  btn.disabled = true; btn.textContent = '…';
+  try{ const r = await fetch(CONFIG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'tgrade', user:TCH.user, pass:TCH.pass, key:k, g, note})}); const j = await r.json();
+    if(!j.ok) throw 0;
+    if(ansObj){ ansObj.g = g; ansObj.note = note; } delete TG[k];
+    try{ localStorage.setItem(TDKEY, JSON.stringify({tid:TCH.tid, d:TDATA})); }catch(e){}
+    toast('حُفظ التقييم، ويراه الطالب في «رفّي».'); render();
+  }catch(e){ btn.disabled = false; btn.textContent = 'حفظ'; toast('تعذّر الحفظ، أعيدي المحاولة.'); }
 }
 function tPrint(code){
   const c = (TDATA.classes || []).find(x => x.code === code); if(!c) return;
@@ -1516,6 +1565,7 @@ V.me = () => {
   : st.pre && nx ? `<button type="button" class="nextbook" data-act="start" data-id="${nx.id}"><div><span>الكتاب التالي على الرفّ</span><b class="am">${esc(nx.title)}</b><small>${esc(secOf(nx)?.name || '')} · ${tierOf(nx).n}</small></div><i aria-hidden="true">←</i></button>`
   : st.pre ? `<div class="mecard"><div><h2>قرأتَ كلّ الكتب المتاحة</h2><span class="muted">ستُضاف كتب جديدة قريبًا.</span></div></div>` : ''}
 
+ ${fbCard(st)}
  ${st.user ? `<details class="shelfbox"><summary style="cursor:pointer;font-weight:500;color:var(--deep)">بطاقة دخولي</summary>${credCard(st)}</details>` : ''}
 
  <div class="outbox">${LOGOUTASK ? `<p><b>قبل أن تخرج:</b> احتفظ ببطاقتك لتعود إلى حسابك.${st.user ? `<br>اسم المستخدم <b dir="ltr">${esc(st.user)}</b> · الرقم السرّي <b dir="ltr">${esc(st.pass || '')}</b>` : ''}</p><div><button type="button" class="btn" data-act="logout2">نعم، اخرج</button> <button type="button" class="btn ghost" data-act="logoutno">ابقَ</button></div>` : '<button type="button" class="outbtn" data-act="logout">تسجيل الخروج</button>'}</div>
@@ -1975,6 +2025,8 @@ document.addEventListener('click', e => {
   if(act === 'tretry'){ TFAIL = false; render(); return; }
   if(act === 'topen'){ TOPEN = v; TSHOW = null; render(); return; }
   if(act === 'tnew'){ const f = $('#tnewf'); if(f){ f.hidden = !f.hidden; if(!f.hidden) f.scrollIntoView({behavior:'smooth', block:'center'}); } return; }
+  if(act === 'tg'){ const k = a.dataset.k, inp = document.querySelector(`[data-note="${CSS.escape(k)}"]`); TG[k] = {g:+v, note: inp ? inp.value : ((TG[k] || {}).note || '')}; a.parentNode.querySelectorAll('.dk-g').forEach(b => b.classList.toggle('on', b === a)); return; }
+  if(act === 'tgsave'){ tGrade(a.dataset.k, a); return; }
   if(act === 'tcred'){ TSHOW = TSHOW === v ? null : v; render(); return; }
   if(act === 'tprint'){ tPrint(v); return; }
   if(act === 'tcsv'){ tCsv(v); return; }
@@ -2081,7 +2133,7 @@ document.addEventListener('change', e => {
     S.me.photo = c.toDataURL('image/jpeg', .82); store(); render(); }; im.src = rd.result; };
   rd.readAsDataURL(f);
 });
-render(); try{ document.fonts.ready.then(() => ribbonGo()); }catch(e){} loadSettings(); loadSchools(); loadShelf(); loadSkillsC();
+render(); try{ document.fonts.ready.then(() => ribbonGo()); }catch(e){} if(S.me && !S.me.preview) setTimeout(sync, 1500); loadSettings(); loadSchools(); loadShelf(); loadSkillsC();
 window.__m = {S, textById, grade, finishRun, readLog, sheetRow, render};
 }
 </script>
