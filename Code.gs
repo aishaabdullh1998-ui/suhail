@@ -46,9 +46,17 @@ const SKN = {d:'المعلومة الصريحة', w:'معنى الكلمة من 
   m:'الفكرة والربط', s:'بناء النص', a:'الصورة الفنية', k:'المقارنة', o:'تتبّع الأحداث',
   j:'الحكم بدليل', r:'الحقيقة والرأي', g:'غرض الكاتب', h:'ماذا لو؟', l:'النقل إلى الحياة', x:'الإبداع'};
 
-function sh_(name) { return SpreadsheetApp.getActive().getSheetByName(name); }
+// يعمل الكود سواء أُنشئ من داخل الجدول (الإضافات ← Apps Script) أو منفصلًا: إن لم يجد جدولًا مرتبطًا أنشأ «سُهَيل — البيانات» وحفظه
+function ss_() {
+  const a = SpreadsheetApp.getActive(); if (a) return a;
+  const p = PropertiesService.getScriptProperties(); const id = p.getProperty('SSID');
+  if (id) return SpreadsheetApp.openById(id);
+  const n = SpreadsheetApp.create('سُهَيل — البيانات'); p.setProperty('SSID', n.getId());
+  Logger.log('أُنشئ جدول البيانات: ' + n.getUrl()); return n;
+}
+function sh_(name) { return ss_().getSheetByName(name); }
 function make_(name, head, hide) {
-  const ss = SpreadsheetApp.getActive(); const s = sh_(name) || ss.insertSheet(name);
+  const ss = ss_(); const s = sh_(name) || ss.insertSheet(name);
   s.clear(); s.setRightToLeft(true);
   if (head) { s.appendRow(head); s.setFrozenRows(1); s.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#f3ead9'); }
   if (hide) s.hideColumns(1, hide);
@@ -56,6 +64,7 @@ function make_(name, head, hide) {
 }
 
 function setup() {
+  Logger.log('جدول البيانات: ' + ss_().getUrl());
   make_('الطلاب', COLS.map(c => c[1]), 1);
   const a = make_('إجابات مكتوبة', ACOLS, 1);
   a.getRange('H2:H5000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['٠ لا يجيب','١ يجيب دون دليل','٢ يجيب بدليل من النص','٣ يجيب بدليل ويعلّل'], true).build());
@@ -79,7 +88,7 @@ function setup() {
 }
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('سُهَيل').addItem('حدّث التحليل', 'analyze').addItem('أنشئ ملفّ البحث (دون أسماء)', 'exportResearch').addToUi();
+  try { SpreadsheetApp.getUi().createMenu('سُهَيل').addItem('حدّث التحليل', 'analyze').addItem('أنشئ ملفّ البحث (دون أسماء)', 'exportResearch').addToUi(); } catch (e) {}
 }
 
 /* ---------------- الاستقبال من المنصّة ---------------- */
@@ -373,7 +382,7 @@ function analyze() {
   Object.keys(q).map(k => q[k]).filter(x => x.v.length >= 5).sort((a, b) => mean_(a.v) - mean_(b.v)).forEach(x => { const p = mean_(x.v);
     R(x.text, x.qi, P[x.p] || x.p, x.t, x.v.length, f2_(p), f2_(mean_(x.s)), p > 0.9 ? 'سهل جدًّا' : p < 0.2 ? 'صعب جدًّا: يُراجَع' : 'مناسب'); });
 
-  const a = sh_('التحليل') || SpreadsheetApp.getActive().insertSheet('التحليل'); a.clear(); a.setRightToLeft(true);
+  const a = sh_('التحليل') || ss_().insertSheet('التحليل'); a.clear(); a.setRightToLeft(true);
   const width = Math.max.apply(null, out.map(r => r.length));
   a.getRange(1, 1, 1, 1).setValue('تحليل أثر سُهَيل — آخر تحديث: ' + Utilities.formatDate(new Date(), 'Asia/Muscat', 'yyyy-MM-dd HH:mm')).setFontWeight('bold').setFontSize(14);
   const data = out.map(r => { const x = r.slice(); while (x.length < width) x.push(''); return x.map(v => typeof v === 'string' && v.charAt(0) === '§' ? v.slice(1) : v); });
