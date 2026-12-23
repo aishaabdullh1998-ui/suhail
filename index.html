@@ -334,7 +334,7 @@ body.onhome .topbar{display:none}
 .ttsbar .chip.on{background:var(--deep);color:var(--paper);border-color:var(--deep)}
 .sheet h1.speaking{background:var(--butter);border-radius:4px}
 .sheet .s.speaking{background:var(--butter);box-shadow:0 0 0 4px var(--butter);border-radius:3px;transition:background .3s}
-.me2{background:#e9dfd2}
+.me2{background:transparent}
 body{padding-bottom:76px}
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;gap:2px;background:#fffdf8;border-top:1px solid var(--line);box-shadow:0 -8px 20px -16px rgba(60,40,20,.45);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabbar a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;color:#6c6660;text-decoration:none;font-size:12px}
@@ -772,6 +772,10 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 .mephoto input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .mephoto .mpb{position:absolute;bottom:0;left:0;width:26px;height:26px;border-radius:50%;background:#26384a;color:#fcf8f2;font-style:normal;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;pointer-events:none}
 .mehead{position:relative}.mprm{position:absolute;top:90px;right:6px;background:none;border:0;color:#a8594a;font:inherit;font-size:11.5px;cursor:pointer;padding:0}
+
+.outbox{text-align:center;padding:10px 0 4px;border-top:1px solid #d6c9b6;margin-top:8px}
+.outbox p{font-size:14px;line-height:1.8;margin:6px 0 10px}
+.outbtn{background:none;border:1px solid rgba(168,89,74,.5);color:#a8594a;border-radius:12px;padding:8px 22px;font:inherit;font-size:14px;cursor:pointer;margin-top:8px}
 </style>
 
 <script>
@@ -1269,7 +1273,7 @@ async function loadSchools(){ if(!CONFIG.api) return; try{ const r = await fetch
 const norm = s => String(s || '').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*مدرسه\s*/,'').replace(/[()\-–]/g,' ').replace(/\s+/g,' ').trim();
 function schoolHints(q, gov){ const k = norm(q); if(k.length < 2) return [];
   return SCHOOLS.filter(s => (!gov || !s.g || s.g === gov) && norm(s.n).includes(k)).slice(0, 6); }
-let AUTH = 'new', CRED = null;
+let AUTH = 'new', CRED = null, LOGOUTASK = false;
 function startForm(){ return AUTH === 'login' ? `
 <div class="loginbox"><form data-form="login">
  <h2>أهلًا بعودتك</h2>
@@ -1450,6 +1454,8 @@ V.me = () => {
 
  ${st.user ? `<details class="shelfbox"><summary style="cursor:pointer;font-weight:500;color:var(--deep)">بطاقة دخولي</summary>${credCard(st)}</details>` : ''}
  <div style="text-align:center"><button type="button" class="btn small ghost" data-act="reset" style="color:var(--mute);border-color:var(--line)">لستَ ${esc(st.name.split(' ')[0])}؟ ابدأ باسمٍ آخر</button></div>
+
+ <div class="outbox">${LOGOUTASK ? `<p><b>قبل أن تخرج:</b> احتفظ ببطاقتك لتعود إلى حسابك.${st.user ? `<br>اسم المستخدم <b dir="ltr">${esc(st.user)}</b> · الرقم السرّي <b dir="ltr">${esc(st.pass || '')}</b>` : ''}</p><div><button type="button" class="btn" data-act="logout2">نعم، اخرج</button> <button type="button" class="btn ghost" data-act="logoutno">ابقَ</button></div>` : '<button type="button" class="outbtn" data-act="logout">تسجيل الخروج</button>'}</div>
 </div></section>`; };
 
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -1877,6 +1883,9 @@ document.addEventListener('click', e => {
   if(act === 'start'){ start(a.dataset.id); return; }
   if(act === 'reset'){ if(a.dataset.confirm !== '1'){ a.dataset.confirm = '1'; a.textContent = 'اضغط مرّة أخرى للتأكيد: سيُمحى التقدّم من هذا الهاتف'; return; } S.me = null; S.run = null; try{ localStorage.removeItem(KEY); }catch(err){} location.hash = 'home'; render(); return; }
   if(act === 'gender'){ S.me.gender = v; render(); sync(); return; }
+  if(act === 'logout'){ LOGOUTASK = true; render(); return; }
+  if(act === 'logoutno'){ LOGOUTASK = false; render(); return; }
+  if(act === 'logout2'){ LOGOUTASK = false; try{ sync(); }catch(e){} S.me = null; try{ localStorage.removeItem(KEY); }catch(e){} AUTH = 'login'; location.hash = 'me'; render(); scrollTo(0,0); return; }
   if(act === 'photorm'){ delete S.me.photo; store(); render(); return; }
   if(act === 'per'){ S.me.plan = S.me.plan || {per:1,days:[]}; S.me.plan.per = +v; render(); sync(); return; }
   if(act === 'day'){ S.me.plan = S.me.plan || {per:1,days:[]}; const ds = S.me.plan.days, i = ds.indexOf(+v); i > -1 ? ds.splice(i,1) : ds.push(+v); ds.sort(); render(); sync(); return; }
