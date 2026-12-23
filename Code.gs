@@ -72,7 +72,26 @@ function make_(name, head, hide) {
   return s;
 }
 
+/* شغّلي هذه الدالّة بعد كلّ تحديث لـ Code.gs: تضيف الأعمدة الجديدة ولا تمسح شيئًا */
+function updateHeaders() {
+  const s = sh_('الطلاب'); if (!s) return;
+  const head = COLS.map(c => c[1]);
+  if (s.getMaxColumns() < head.length) s.insertColumnsAfter(s.getMaxColumns(), head.length - s.getMaxColumns());
+  s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#f3ead9');
+  const last = s.getLastRow();
+  if (last > 1) {
+    const ix = k => COLS.findIndex(c => c[0] === k);
+    const data = s.getRange(2, 1, last - 1, head.length).getValues();
+    data.forEach(r => ['pre', 'post'].forEach(k => { const it = String(r[ix(k + 'Items')] || ''); for (let i = 0; i < 16; i++) r[ix(k + 'Q' + (i + 1))] = it[i] === undefined ? '' : Number(it[i]); }));
+    s.getRange(2, 1, last - 1, head.length).setValues(data);
+  }
+  Logger.log('تمّ تحديث العناوين.');
+}
+
+/* تنبيه: setup تُنشئ الجدول من الصفر وتمسح كلّ ما فيه؛ تُشغَّل مرّة واحدة فقط في أوّل التركيب، وترفض العمل إن وُجدت بيانات */
 function setup() {
+  const old = sh_('الطلاب');
+  if (old && old.getLastRow() > 1) throw new Error('توقّف: في الجدول بيانات طلاب، وهذه الدالّة تمسح الجدول كلّه. لم يُمسح شيء. لتحديث العناوين شغّلي updateHeaders.');
   Logger.log('جدول البيانات: ' + ss_().getUrl());
   make_('الطلاب', COLS.map(c => c[1]), 1);
   const a = make_('إجابات مكتوبة', ACOLS, 1);
@@ -497,17 +516,3 @@ const SCHOOLS_SEED = [{"n":"مدرسة الصلاح للصفوف (١-٤)","g":""
 
 
 /** شغّليها مرّة واحدة بعد لصق هذا الإصدار: تحدّث عناوين ورقة «الطلاب» وتضيف أعمدة الأسئلة دون أن تمسّ البيانات. */
-function updateHeaders() {
-  const s = sh_('الطلاب'); if (!s) return;
-  const head = COLS.map(c => c[1]);
-  if (s.getMaxColumns() < head.length) s.insertColumnsAfter(s.getMaxColumns(), head.length - s.getMaxColumns());
-  s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#f3ead9');
-  const last = s.getLastRow();
-  if (last > 1) {
-    const ix = k => COLS.findIndex(c => c[0] === k);
-    const data = s.getRange(2, 1, last - 1, head.length).getValues();
-    data.forEach(r => ['pre', 'post'].forEach(k => { const it = String(r[ix(k + 'Items')] || ''); for (let i = 0; i < 16; i++) r[ix(k + 'Q' + (i + 1))] = it[i] === undefined ? '' : Number(it[i]); }));
-    s.getRange(2, 1, last - 1, head.length).setValues(data);
-  }
-  Logger.log('تمّ تحديث العناوين.');
-}
