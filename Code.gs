@@ -208,7 +208,7 @@ function doPost(e) {
     const ids = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
     b.row.updated = new Date();
     ['pre', 'post'].forEach(k => { const it = String(b.row[k + 'Items'] || ''); for (let i = 0; i < 12; i++) b.row[k + 'Q' + (i + 1)] = it[i] === undefined ? '' : Number(it[i]); });
-    const vals = [COLS.map(c => b.row[c[0]] === undefined ? '' : b.row[c[0]])];
+    const vals = [COLS.map(c => { const v = b.row[c[0]] === undefined ? '' : b.row[c[0]]; return /Items$/.test(c[0]) && /^[01]+$/.test(String(v)) ? "'" + v : v; })];
     const at = ids.indexOf(String(b.row.id));
     if (at > 0) s.getRange(at + 1, 1, 1, COLS.length).setValues(vals); else s.appendRow(vals[0]);
 
@@ -230,7 +230,7 @@ function doPost(e) {
     // المحاولات: تُضاف دفعةً واحدة، وتُحذف المكرّرة عند التحليل
     if (b.attempts && b.attempts.length) {
       const t = sh_('المحاولات');
-      const rows = b.attempts.map(x => TCOLS.map(c => x[c[0]] === undefined ? '' : x[c[0]]));
+      const rows = b.attempts.map(x => TCOLS.map(c => { const v = x[c[0]] === undefined ? '' : x[c[0]]; return c[0] === 'sus' && /^[01]{2,}$/.test(String(v)) ? "'" + v : v; }));
       t.getRange(t.getLastRow() + 1, 1, rows.length, TCOLS.length).setValues(rows);
     }
     // قلم القارئ: الجمل التي ظلّلها الطلاب ولماذا
