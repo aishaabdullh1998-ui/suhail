@@ -1453,7 +1453,6 @@ V.me = () => {
   : st.pre ? `<div class="mecard"><div><h2>قرأتَ كلّ الكتب المتاحة</h2><span class="muted">ستُضاف كتب جديدة قريبًا.</span></div></div>` : ''}
 
  ${st.user ? `<details class="shelfbox"><summary style="cursor:pointer;font-weight:500;color:var(--deep)">بطاقة دخولي</summary>${credCard(st)}</details>` : ''}
- <div style="text-align:center"><button type="button" class="btn small ghost" data-act="reset" style="color:var(--mute);border-color:var(--line)">لستَ ${esc(st.name.split(' ')[0])}؟ ابدأ باسمٍ آخر</button></div>
 
  <div class="outbox">${LOGOUTASK ? `<p><b>قبل أن تخرج:</b> احتفظ ببطاقتك لتعود إلى حسابك.${st.user ? `<br>اسم المستخدم <b dir="ltr">${esc(st.user)}</b> · الرقم السرّي <b dir="ltr">${esc(st.pass || '')}</b>` : ''}</p><div><button type="button" class="btn" data-act="logout2">نعم، اخرج</button> <button type="button" class="btn ghost" data-act="logoutno">ابقَ</button></div>` : '<button type="button" class="outbtn" data-act="logout">تسجيل الخروج</button>'}</div>
 </div></section>`; };
