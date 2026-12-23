@@ -944,7 +944,7 @@ function applyHint(){
 const SECIMG = {tale:'sec/tale.webp', amthal:'sec/amthal.webp', home:'sec/home.webp', land:'sec/land.webp', history:'sec/history.webp', nature:'sec/nature.webp', think:'sec/think.webp'};
 const KEY = 'mirsal-reader';
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } }
-function store(){ try{ localStorage.setItem(KEY, JSON.stringify(S.me)); }catch(e){} }
+function store(){ if(S.me && S.me.preview) return; try{ localStorage.setItem(KEY, JSON.stringify(S.me)); }catch(e){} }
 function sumProc(st){
   const sum = {1:[0,0],2:[0,0],3:[0,0]};
   Object.values(st.results || {}).forEach(r => { for(const k in sum){ sum[k][0] += r.score[k][0]; sum[k][1] += r.score[k][1]; } });
@@ -983,7 +983,7 @@ function answers(st){
   Object.entries(st.results || {}).forEach(([tid,r]) => (r.open || []).forEach(o => out.push({key:`${st.id}|${tid}|${o.qi}`, id:st.id, name:st.name, grade:st.grade, text:textById(tid)?.title || tid, q:o.q, a:o.a, date:r.date})));
   return out;
 }
-async function sync(){
+async function sync(){ if(S.me && S.me.preview) return;
   store();
   if(!CONFIG.api || !S.me || S.me.guest) return;
   const q = (S.me.queue || []).slice(), body = JSON.stringify({action:'sync', row:sheetRow(S.me), answers:answers(S.me), log:readLog(S.me), attempts:q, pens:pensOut(S.me), state:(({queue, photo, ...rest}) => rest)(S.me)});
@@ -1621,6 +1621,7 @@ const plainTitle = s => s.replace(/[ً-ْ]/g,'');
 
 /* ---------- القراءة والأسئلة ---------- */
 function start(id){
+  if(!S.me && TCH){ S.me = {id:'preview', name:TCH.name, preview:true, pre:{all:0,1:0,2:0,3:0,4:0,date:today()}, results:{}, queue:[]}; toast('وضع المعاينة: تقرئين القصص ولا يُحفظ شيء.'); }
   if(!S.me){ PENDING = id; location.hash = 'me'; return; }
   const slot = TESTNAME[id] ? id : null;
   if(!slot && S.me.group === 'ضابطة'){ toast('صفّك يشارك في الاختبارات فقط.'); return; }
@@ -1969,7 +1970,7 @@ document.addEventListener('click', e => {
   if(act === 'auth'){ AUTH = v; render(); return; }
   if(act === 'tauth'){ TAUTH = v; render(); return; }
   if(act === 'tcredok'){ TCRED = false; render(); scrollTo(0,0); return; }
-  if(act === 'tout'){ TCH = null; TDATA = null; saveT(); try{ localStorage.removeItem(TDKEY); }catch(e){} render(); return; }
+  if(act === 'tout'){ if(S.me && S.me.preview) S.me = null; TCH = null; TDATA = null; saveT(); try{ localStorage.removeItem(TDKEY); }catch(e){} render(); return; }
   if(act === 'tretry'){ TFAIL = false; render(); return; }
   if(act === 'topen'){ TOPEN = v; TSHOW = null; render(); return; }
   if(act === 'tnew'){ const f = $('#tnewf'); if(f){ f.hidden = !f.hidden; if(!f.hidden) f.scrollIntoView({behavior:'smooth', block:'center'}); } return; }
