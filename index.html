@@ -1327,14 +1327,22 @@ function bindCls(){ const i = $('#clsin'); if(!i) return; i.addEventListener('in
 const TKEY = 'mirsal-teacher';
 let TCH = (() => { try{ return JSON.parse(localStorage.getItem(TKEY)); }catch(e){ return null; } })(), TDATA = null, TAUTH = 'new', TOPEN = null, TCRED = false;
 const saveT = () => { try{ TCH ? localStorage.setItem(TKEY, JSON.stringify(TCH)) : localStorage.removeItem(TKEY); }catch(e){} };
-let TLOADING = false;
+let TLOADING = false, TFAIL = false; const TDKEY = 'suhail-tdata';
+// تظهر آخر نسخة محفوظة من الصفوف فورًا، ثمّ تُحدَّث من الجدول في الخلفية
+function tCached(){ try{ const c = JSON.parse(localStorage.getItem(TDKEY)); return c && TCH && c.tid === TCH.tid ? c.d : null; }catch(e){ return null; } }
 async function tLoad(){
   if(!TCH || TLOADING) return; TLOADING = true;
   if(!CONFIG.api){ const d = localCls(); const mine = d.classes.filter(c => c.tid === TCH.tid);
     TDATA = {classes: mine.map(c => ({...c, students: S.me && S.me.cls === c.code ? [{name:S.me.name, user:S.me.user, pass:S.me.pass, texts:Object.keys(S.me.results || {}).length}] : [], weak:null}))}; TLOADING = false; render(); return; }
-  try{ const r = await fetch(`${CONFIG.api}?action=tdata&user=${encodeURIComponent(TCH.user)}&pass=${encodeURIComponent(TCH.pass)}`); const j = await r.json();
-    if(!j.ok){ TCH = null; saveT(); toast('انتهت جلستك، ادخلي من جديد.'); } else TDATA = j; TLOADING = false; render(); }
-  catch(e){ TLOADING = false; toast('تعذّر الاتصال بالجدول.'); }
+  TFAIL = false;
+  for(let k = 0; k < 3; k++){
+    try{ const r = await fetch(`${CONFIG.api}?action=tdata&user=${encodeURIComponent(TCH.user)}&pass=${encodeURIComponent(TCH.pass)}`); const j = await r.json();
+      if(!j.ok){ TCH = null; TDATA = null; saveT(); try{ localStorage.removeItem(TDKEY); }catch(e){} toast('انتهت جلستك، ادخلي من جديد.'); }
+      else { TDATA = j; try{ localStorage.setItem(TDKEY, JSON.stringify({tid:TCH.tid, d:j})); }catch(e){} }
+      TLOADING = false; render(); return; }
+    catch(e){ await new Promise(res => setTimeout(res, 1200 * (k + 1))); }
+  }
+  TLOADING = false; if(!TDATA){ TFAIL = true; render(); } else toast('تعذّر تحديث الصفوف، تظهر آخر نسخة محفوظة.');
 }
 V.teacher = () => {
   if(!TCH) return `<section class="band"><div class="wrap"><div class="tp">
@@ -1358,7 +1366,9 @@ V.teacher = () => {
    <div class="credrow"><span>الرقم السرّي</span><b>${esc(TCH.pass)}</b></div>
    <div class="credwarn"><b>احتفظي بهما.</b> بهما تدخلين إلى لوحتك من أيّ جهاز.</div>
    <button class="btn" data-act="tcredok">احتفظتُ بهما</button></div></div></section>`;
-  if(!TDATA){ setTimeout(tLoad, 0); return `<section class="band"><div class="wrap"><div class="tp"><p class="sub" style="margin:0">نحمّل صفوفك…</p></div></div></section>`; }
+  if(!TDATA && !TFAIL){ const c = tCached(); if(c){ TDATA = c; setTimeout(tLoad, 0); } }
+  if(!TDATA && TFAIL) return `<section class="band"><div class="wrap"><div class="tp"><p class="sub" style="margin:0 0 12px">تعذّر تحميل صفوفك، فالاتصال بالجدول بطيء الآن.</p><button type="button" class="btn" data-act="tretry">أعيدي المحاولة</button></div></div></section>`;
+  if(!TDATA){ setTimeout(tLoad, 0); return `<section class="band"><div class="wrap"><div class="tp"><p class="sub" style="margin:0">نحمّل صفوفك… قد يأخذ ذلك بضع ثوانٍ في المرّة الأولى.</p></div></div></section>`; }
   const cls = TDATA.classes || [];
   return `<section class="band"><div class="wrap"><div class="tp">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>صفوفي</h1><p class="sub" style="margin:0">${esc(TCH.name)} · ${esc(TCH.school)}</p></div><button class="linkish" data-act="tout">خروج</button></div>
@@ -1905,7 +1915,8 @@ document.addEventListener('click', e => {
   if(act === 'auth'){ AUTH = v; render(); return; }
   if(act === 'tauth'){ TAUTH = v; render(); return; }
   if(act === 'tcredok'){ TCRED = false; render(); scrollTo(0,0); return; }
-  if(act === 'tout'){ TCH = null; TDATA = null; saveT(); render(); return; }
+  if(act === 'tout'){ TCH = null; TDATA = null; saveT(); try{ localStorage.removeItem(TDKEY); }catch(e){} render(); return; }
+  if(act === 'tretry'){ TFAIL = false; render(); return; }
   if(act === 'topen'){ TOPEN = TOPEN === v ? null : v; render(); return; }
   if(act === 'tprint'){ tPrint(v); return; }
   if(act === 'tcsv'){ tCsv(v); return; }
