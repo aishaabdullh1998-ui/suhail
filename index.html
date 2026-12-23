@@ -71,6 +71,13 @@ input[type=text],input[type=tel],input[type=password],input:not([type]),select,t
 .tform{background:var(--paper);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:12px}
 .tform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#6c6660}
 .tform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ttabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.ttab{flex:none;border:1.5px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;background:var(--paper);white-space:nowrap;color:var(--deep);cursor:pointer}.ttab.on{background:#26384a;color:#fcf8f2;border-color:#26384a}.ttab bdi{letter-spacing:1px;font-weight:600;margin-right:4px}.tform[hidden]{display:none}
+.dk-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:620px){.dk-kpis{grid-template-columns:repeat(4,1fr)}}.dk-kp{border-radius:16px;padding:12px 12px 10px;color:#2f2d2b}.dk-kp b{display:block;font-size:28px;font-weight:600;line-height:1.1;color:#26384a}.dk-kp span{font-size:12.5px}.dk-kp small{display:block;font-size:11px;color:#5e5a55;margin-top:2px}
+.dk-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}.dk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.dk-h h2{font-size:17px;font-weight:500;margin:0}.dk-h span{font-size:12px;color:#6c6660}
+.dk-bars .dk-r{display:grid;grid-template-columns:62px 1fr 38px;gap:8px;align-items:center;margin:9px 0;font-size:13px}.dk-bar{height:10px;border-radius:10px;background:#efe7da;position:relative;overflow:hidden}.dk-bar i{position:absolute;inset:0 0 0 auto;border-radius:10px}.dk-bar em{position:absolute;top:0;bottom:0;width:2px;background:#26384a;opacity:.55}.dk-pct{font-size:12.5px;text-align:left;color:#6c6660}.dk-card .dk-lg{font-size:11px;color:#6c6660;margin-top:6px;line-height:1.8}
+.dk-sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dk-sw>div{border-radius:14px;padding:10px 12px}.dk-sw h3{font-size:13.5px;font-weight:500;margin:0 0 6px}.dk-sw ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.9}.dk-sw li{display:flex;justify-content:space-between;gap:6px}.dk-tip{margin-top:8px;font-size:12.5px;line-height:1.7;background:#f6eedf;border-radius:12px;padding:8px 10px}
+.dk-books{display:flex;gap:10px}.dk-bk{flex:1;font-size:11.5px;line-height:1.4;text-align:center;max-width:33%}.dk-bk img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-bottom:4px}.dk-bk b{display:block;font-weight:500}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.dk-tbl th{font-weight:400;color:#6c6660;font-size:11.5px;text-align:right;padding:4px 2px 6px;border-bottom:1px solid var(--line)}.dk-tbl td{padding:8px 2px;border-bottom:1px dashed var(--line)}.dk-tbl td.n{font-weight:500}.dk-tbl td.u{direction:ltr;text-align:right;letter-spacing:1px}.dk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}.dk-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
 .crow{background:var(--paper);border:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .crow .nm{flex:1;min-width:140px}.crow .nm b{font-family:Amiri,serif;font-size:21px;color:var(--deep);display:block;line-height:1.4}.crow .nm small{color:#6c6660;font-size:13px}
 .ccode{border:1px solid var(--line);background:var(--bg);padding:4px 14px;font:500 20px 'Readex Pro',sans-serif;letter-spacing:4px;direction:ltr;color:var(--deep)}
@@ -1325,7 +1332,7 @@ function bindCls(){ const i = $('#clsin'); if(!i) return; i.addEventListener('in
 
 /* ---------- لوحة المعلّمة ---------- */
 const TKEY = 'mirsal-teacher';
-let TCH = (() => { try{ return JSON.parse(localStorage.getItem(TKEY)); }catch(e){ return null; } })(), TDATA = null, TAUTH = 'new', TOPEN = null, TCRED = false;
+let TCH = (() => { try{ return JSON.parse(localStorage.getItem(TKEY)); }catch(e){ return null; } })(), TDATA = null, TAUTH = 'new', TOPEN = null, TCRED = false, TSHOW = null;
 const saveT = () => { try{ TCH ? localStorage.setItem(TKEY, JSON.stringify(TCH)) : localStorage.removeItem(TKEY); }catch(e){} };
 let TLOADING = false, TFAIL = false; const TDKEY = 'suhail-tdata';
 // تظهر آخر نسخة محفوظة من الصفوف فورًا، ثمّ تُحدَّث من الجدول في الخلفية
@@ -1370,24 +1377,70 @@ V.teacher = () => {
   if(!TDATA && TFAIL) return `<section class="band"><div class="wrap"><div class="tp"><p class="sub" style="margin:0 0 12px">تعذّر تحميل صفوفك، فالاتصال بالجدول بطيء الآن.</p><button type="button" class="btn" data-act="tretry">أعيدي المحاولة</button></div></div></section>`;
   if(!TDATA){ setTimeout(tLoad, 0); return `<section class="band"><div class="wrap"><div class="tp"><p class="sub" style="margin:0">نحمّل صفوفك… قد يأخذ ذلك بضع ثوانٍ في المرّة الأولى.</p></div></div></section>`; }
   const cls = TDATA.classes || [];
-  return `<section class="band"><div class="wrap"><div class="tp">
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>صفوفي</h1><p class="sub" style="margin:0">${esc(TCH.name)} · ${esc(TCH.school)}</p></div><button class="linkish" data-act="tout">خروج</button></div>
-  ${cls.length ? cls.map(c => { const n = (c.students || []).length, open = TOPEN === c.code; return `
-   <div class="crow"><div class="nm"><b>${esc(clsName(c))}</b><small>${n === 1 ? 'طالب واحد انضمّ' : n === 2 ? 'طالبان انضمّا' : n ? AR(n) + (n > 10 ? ' طالبًا' : ' طلاب') + ' انضمّوا' : 'لم ينضمّ أحد بعد'}</small></div>
-    <span class="ccode" title="رمز الصفّ">${esc(c.code)}</span>
-    <button class="chip" data-act="topen" data-v="${esc(c.code)}" aria-expanded="${open}">${open ? 'إخفاء' : 'الطلاب'}</button></div>
-   ${open ? `<div class="cdet">${n ? `<table><tr><th>الطالب</th><th>اسم المستخدم</th><th>الرقم السرّي</th><th>النصوص</th></tr>
-     ${c.students.map(s => `<tr><td class="nm2">${esc(s.name)}</td><td class="u">${esc(s.user)}</td><td class="u">${esc(s.pass)}</td><td>${AR(s.texts || 0)}</td></tr>`).join('')}</table>
-     ${c.weak ? `<p class="weak">أضعف مهارة في الصفّ: <b>${esc(SK[c.weak.k]?.n || c.weak.k)}</b> (${AR(c.weak.p)}٪ من المحاولة الأولى)</p>` : ''}
-     <div class="acts"><button class="btn small" data-act="tprint" data-v="${esc(c.code)}">اطبعي بطاقات الدخول</button><button class="btn small ghost" data-act="tcsv" data-v="${esc(c.code)}">نزّلي القائمة</button></div>`
-     : `<p class="weak">اكتبي الرمز <b dir="ltr">${esc(c.code)}</b> على السبّورة أو أرسليه لأولياء الأمور، وحين يدخل به الطلاب تظهر أسماؤهم هنا.</p>`}</div>` : ''}`; }).join('')
-  : `<p class="sub" style="margin:0">لا صفوف بعد. أنشئي صفّك الأوّل.</p>`}
-  <form class="tform" data-form="tcls"><b style="font-family:Amiri,serif;font-size:19px;color:var(--deep)">صفّ جديد</b>
+  const cur = cls.find(c => c.code === TOPEN) || cls[0];
+  const tabs = `<div class="ttabs">${cls.map(c => `<button type="button" class="ttab${c === cur ? ' on' : ''}" data-act="topen" data-v="${esc(c.code)}">${esc(clsName(c))} <bdi>${esc(c.code)}</bdi></button>`).join('')}<button type="button" class="ttab" data-act="tnew">+ صفّ جديد</button></div>`;
+  const form = `<form class="tform" data-form="tcls" id="tnewf"${cls.length ? ' hidden' : ''}><b style="font-size:17px;font-weight:500;color:var(--deep)">صفّ جديد</b>
    <div class="row2"><label>الصفّ<select name="grade" required><option value="">اختاري</option>${Object.entries(GRADEN).map(([v,n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
    <label>الشعبة<input name="sec" maxlength="12" placeholder="أ"></label></div>
-   <button class="btn" style="align-self:flex-start">أنشئي الرمز</button></form>
+   <button class="btn" style="align-self:flex-start">أنشئي الرمز</button></form>`;
+  return `<section class="band"><div class="wrap"><div class="tp">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>صفوفي</h1><p class="sub" style="margin:0">${esc(TCH.name)} · ${esc(TCH.school)}</p></div><button class="linkish" data-act="tout">خروج</button></div>
+  ${cls.length ? tabs + tDash(cur) : `<p class="sub" style="margin:0">لا صفوف بعد. أنشئي صفّك الأوّل.</p>`}
+  ${form}
   </div></div></section>`;
 };
+const TPN = {1:'أجد', 2:'أستنتج', 3:'أحلّل', 4:'أقيّم'}, TPC = {1:'#3f7a55', 2:'#e0a93b', 3:'#3c5a73', 4:'#a8594a'};
+const tRate = x => x && x[1] ? Math.round(x[0] / x[1] * 100) : null;
+const tPc = v => v === null || v === undefined || v === '' ? '—' : AR(Math.round(Number(v) <= 1 && Number(v) > 0 && !Number.isInteger(Number(v)) ? Number(v) * 100 : Number(v))) + '٪';
+const tAgo = d => { if(!d) return null; const t = new Date(String(d).slice(0,10) + 'T00:00:00'); if(isNaN(t)) return null; const n = new Date(); n.setHours(0,0,0,0); return Math.round((n - t) / 864e5); };
+const tAgoTxt = k => k === null ? '—' : k <= 0 ? 'اليوم' : k === 1 ? 'أمس' : k === 2 ? 'قبل يومين' : k <= 10 ? `قبل ${AR(k)} أيّام` : `قبل ${AR(k)} يومًا`;
+const tPlural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : AR(n) + ' ' + (n > 2 && n < 11 ? few : many);
+function tDash(c){
+  const st = (c.students || []).map(s => ({...s, ago: tAgo(s.last)}));
+  const n = st.length;
+  if(!n) return `<div class="dk-card"><p class="sub" style="margin:0">اكتبي الرمز <b dir="ltr">${esc(c.code)}</b> على السبّورة أو أرسليه لأولياء الأمور، وحين يدخل به الطلاب تظهر أسماؤهم ونتائجهم هنا.</p></div>`;
+  const books = c.books ?? st.reduce((a, s) => a + Number(s.texts || 0), 0);
+  const week = st.filter(s => s.ago !== null && s.ago < 7).length, idle = n - week;
+  const acc = tRate(c.all);
+  const preN = c.preN ?? st.filter(s => s.pre !== null && s.pre !== '').length;
+  const kp = `<div class="dk-kpis">
+   <div class="dk-kp" style="background:#cbe2f4"><b>${AR(n)}</b><span>${n === 1 ? 'طالب انضمّ' : n === 2 ? 'طالبان انضمّا' : n < 11 ? 'طلاب انضمّوا' : 'طالبًا انضمّ'}</span><small>${AR(preN)} أدّوا اختبار البداية</small></div>
+   <div class="dk-kp" style="background:#f7e09a"><b>${AR(books)}</b><span>${books > 2 && books < 11 ? 'كتب قرأها الصفّ' : books === 1 ? 'كتاب قرأه الصفّ' : books === 2 ? 'كتابان قرأهما الصفّ' : 'كتابًا قرأه الصفّ'}</span><small>متوسّط ${AR((books / n).toFixed(1).replace('.0','')).replace('.','٫')} لكلّ طالب</small></div>
+   <div class="dk-kp" style="background:#b8e0c8"><b>${AR(week)}</b><span>قرؤوا هذا الأسبوع</span><small>${idle ? AR(idle) + ' لم يقرؤوا منذ أسبوع' : 'الصفّ كلّه يقرأ'}</small></div>
+   <div class="dk-kp" style="background:#f2b8c6"><b>${acc === null ? '—' : AR(acc) + '٪'}</b><span>دقّة الإجابة</span><small>من المحاولة الأولى</small></div></div>`;
+  const pr = c.pr || {}, pre = c.pre || {};
+  const any = [1,2,3,4].some(k => pr[k] && pr[k][1]);
+  const bars = `<div class="dk-card"><div class="dk-h"><h2>مهارات الصفّ</h2><span>متوسّط الصفّ</span></div>
+   ${any ? `<div class="dk-bars">${[1,2,3,4].map(k => { const v = tRate(pr[k]), p0 = pre[k] === null || pre[k] === undefined ? null : Math.round(Number(pre[k]) <= 1 ? Number(pre[k]) * 100 : Number(pre[k]));
+     return `<div class="dk-r"><span>${TPN[k]}</span><div class="dk-bar">${v === null ? '' : `<i style="width:${v}%;background:${TPC[k]}"></i>`}${p0 === null ? '' : `<em style="right:${p0}%"></em>`}</div><span class="dk-pct">${v === null ? '—' : AR(v) + '٪'}</span></div>`; }).join('')}</div>
+   <div class="dk-lg">الخطّ الرفيع على كلّ شريط: درجة الصفّ في اختبار البداية.</div>` : `<p class="sub" style="margin:0">تظهر المهارات بعد أن يجيب الطلاب عن أسئلة النصوص.</p>`}</div>`;
+  const sk = Object.entries(c.sk || {}).filter(([k, x]) => SK[k] && x[1] >= 5).map(([k, x]) => ({k, v: tRate(x)})).sort((a, b) => b.v - a.v);
+  let sw;
+  if(sk.length < 2) sw = `<div class="dk-card"><div class="dk-h"><h2>قوّة الصفّ وضعفه</h2></div><p class="sub" style="margin:0">تظهر بعد ٥ إجابات فأكثر على كلّ مهارة، لكي لا نحكم على الصفّ من سؤال أو سؤالين.</p></div>`;
+  else {
+    const h = Math.min(3, Math.ceil(sk.length / 2)), good = sk.slice(0, h), weak = sk.slice(-Math.min(3, sk.length - h)).reverse();
+    const wk = weak[0].k;
+    const tx = C.texts.find(t => (t.qs || []).some(q => q.sk === wk) && !C.tests[t.id]);
+    const li = x => `<li>${esc(SK[x.k].n)}<span>${AR(x.v)}٪</span></li>`;
+    sw = `<div class="dk-card"><div class="dk-h"><h2>قوّة الصفّ وضعفه</h2><span>من المحاولة الأولى</span></div>
+     <div class="dk-sw"><div style="background:#e3f1e6"><h3>✦ يُجيدون</h3><ul>${good.map(li).join('')}</ul></div>
+     <div style="background:#f8e4dc"><h3>↻ يحتاجون تدريبًا</h3><ul>${weak.map(li).join('')}</ul></div></div>
+     ${tx ? `<div class="dk-tip"><b>اقتراح للحصّة:</b> نصّ «${esc(plainTitle(tx.title))}» فيه سؤال على «${esc(SK[wk].n)}»؛ اقرئيه معهم في الصفّ وناقشوا الدليل من النص.</div>` : ''}</div>`;
+  }
+  const top = (c.top || []).filter(b => b.n > 0);
+  const tb = top.length ? `<div class="dk-card"><div class="dk-h"><h2>الأكثر قراءة في الصفّ</h2><span>عدد القرّاء</span></div><div class="dk-books">
+   ${top.map(b => { const t = textById(b.id); return `<div class="dk-bk"><img src="covers/${esc(b.id)}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(t ? plainTitle(t.title) : b.t)}</b>${b.n === 1 ? 'قارئ واحد' : b.n === 2 ? 'قارئان' : AR(b.n) + (b.n < 11 ? ' قرّاء' : ' قارئًا')}</div>`; }).join('')}</div></div>` : '';
+  const dot = s => s.ago === null || s.ago >= 7 ? '#a8594a' : s.ago >= 4 ? '#e0a93b' : '#3f7a55';
+  const rows = st.slice().sort((a, b) => (a.ago ?? 1e4) - (b.ago ?? 1e4) || (b.texts || 0) - (a.texts || 0));
+  const open = TSHOW === c.code;
+  const tbl = `<div class="dk-card"><div class="dk-h"><h2>الطلاب</h2><span>الأحدث قراءةً أوّلًا</span></div>
+   <table class="dk-tbl"><tr><th>الطالب</th><th>الكتب</th><th>آخر قراءة</th><th>البداية</th><th>الآن</th></tr>
+   ${rows.map(s => `<tr><td class="n"><span class="dk-dot" style="background:${dot(s)}"></span>${esc(s.name)}</td><td>${AR(s.texts || 0)}</td><td>${tAgoTxt(s.ago)}</td><td>${tPc(s.pre)}</td><td>${tPc(s.now)}</td></tr>`).join('')}</table>
+   <div class="dk-lg"><span class="dk-dot" style="background:#3f7a55"></span>نشط · <span class="dk-dot" style="background:#e0a93b"></span>لم يقرأ منذ ٤ أيّام · <span class="dk-dot" style="background:#a8594a"></span>لم يبدأ أو انقطع أسبوعًا<br>«الآن» تظهر بعد ٤ نصوص: متوسّط آخر ثلاثة.</div>
+   ${open ? `<table class="dk-tbl" style="margin-top:12px"><tr><th>الطالب</th><th>اسم المستخدم</th><th>الرقم السرّي</th></tr>${rows.map(s => `<tr><td class="n">${esc(s.name)}</td><td class="u">${esc(s.user)}</td><td class="u">${esc(s.pass)}</td></tr>`).join('')}</table>` : ''}
+   <div class="dk-btns"><button class="btn small" data-act="tprint" data-v="${esc(c.code)}">اطبعي بطاقات الدخول</button><button class="btn small ghost" data-act="tcsv" data-v="${esc(c.code)}">نزّلي القائمة</button><button class="linkish" data-act="tcred" data-v="${esc(c.code)}">${open ? 'إخفاء أرقام الدخول' : 'أرقام الدخول'}</button></div></div>`;
+  return kp + bars + sw + tb + tbl;
+}
 function tPrint(code){
   const c = (TDATA.classes || []).find(x => x.code === code); if(!c) return;
   let box = $('#printcards'); if(!box){ box = document.createElement('div'); box.id = 'printcards'; document.body.appendChild(box); }
@@ -1917,7 +1970,9 @@ document.addEventListener('click', e => {
   if(act === 'tcredok'){ TCRED = false; render(); scrollTo(0,0); return; }
   if(act === 'tout'){ TCH = null; TDATA = null; saveT(); try{ localStorage.removeItem(TDKEY); }catch(e){} render(); return; }
   if(act === 'tretry'){ TFAIL = false; render(); return; }
-  if(act === 'topen'){ TOPEN = TOPEN === v ? null : v; render(); return; }
+  if(act === 'topen'){ TOPEN = v; TSHOW = null; render(); return; }
+  if(act === 'tnew'){ const f = $('#tnewf'); if(f){ f.hidden = !f.hidden; if(!f.hidden) f.scrollIntoView({behavior:'smooth', block:'center'}); } return; }
+  if(act === 'tcred'){ TSHOW = TSHOW === v ? null : v; render(); return; }
   if(act === 'tprint'){ tPrint(v); return; }
   if(act === 'tcsv'){ tCsv(v); return; }
   if(act === 'credok'){ CRED = null; if(PENDING){ const p = PENDING; PENDING = null; start(p); } else render(); scrollTo(0,0); return; }

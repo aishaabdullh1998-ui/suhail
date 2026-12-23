@@ -97,7 +97,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 function rows_(sheet, cols) {
   const v = sheet.getDataRange().getValues(); if (v.length < 2) return [];
   const head = v[0].map(String);
-  return v.slice(1).map(r => { const o = {}; cols.forEach(c => { const i = head.indexOf(c[1]); if (i > -1) o[c[0]] = r[i] instanceof Date ? '' : r[i]; }); return o; });
+  return v.slice(1).map(r => { const o = {}; cols.forEach(c => { const i = head.indexOf(c[1]); if (i > -1) o[c[0]] = r[i] instanceof Date ? Utilities.formatDate(r[i], 'Asia/Muscat', 'yyyy-MM-dd') : r[i]; }); return o; });
 }
 
 function doGet(e) {
@@ -137,11 +137,22 @@ function doGet(e) {
     const t = teacher_(p.user, p.pass); if (!t) return out_({ ok: false });
     const mine = allCls_().filter(c => c.tid === t.tid), codes = new Set(mine.map(c => c.code));
     const studs = rows_(sh_('الطلاب'), COLS).filter(x => codes.has(String(x.cls)));
-    const sk = {}; // أضعف مهارة لكلّ صف، من المحاولة الأولى
-    rows_(sh_('المحاولات'), TCOLS).forEach(x => { if (!codes.has(String(x.cls)) || Number(x.try) !== 1 || !x.sk || x.t === 'دليل') return;
-      const m = sk[x.cls] = sk[x.cls] || {}; m[x.sk] = m[x.sk] || [0, 0]; m[x.sk][1]++; if (Number(x.ok)) m[x.sk][0]++; });
-    const weak = code => { const m = sk[code] || {}; let best = null; Object.keys(m).forEach(k => { if (m[k][1] < 5) return; const r = m[k][0] / m[k][1]; if (!best || r < best.r) best = { k, r }; }); return best ? { k: best.k, p: Math.round(best.r * 100) } : null; };
-    return out_({ ok: true, classes: mine.map(c => ({ ...c, students: studs.filter(x => String(x.cls) === c.code).map(x => ({ name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0 })), weak: weak(c.code) })) });
+    const clsOf = {}; studs.forEach(x => clsOf[String(x.id)] = String(x.cls));
+    const A = {}; const box = c => A[c] = A[c] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], books: 0, titles: {} };
+    // المحاولة الأولى فقط: مهارات الصفّ ودقّته
+    rows_(sh_('المحاولات'), TCOLS).forEach(x => { const c = String(x.cls); if (!codes.has(c) || Number(x.try) !== 1 || x.t === 'دليل') return;
+      const b = box(c), ok = Number(x.ok) ? 1 : 0; b.all[0] += ok; b.all[1]++;
+      if (b.pr[x.p]) { b.pr[x.p][0] += ok; b.pr[x.p][1]++; }
+      if (x.sk) { b.sk[x.sk] = b.sk[x.sk] || [0,0]; b.sk[x.sk][0] += ok; b.sk[x.sk][1]++; } });
+    // الكتب المقروءة في الصفّ
+    sh_('سجلّ القراءة').getDataRange().getValues().slice(1).forEach(r => { const key = String(r[0]), id = String(r[1]), c = clsOf[id]; if (!c) return;
+      const b = box(c), tid = key.split('|')[1] || ''; b.books++; b.titles[tid] = b.titles[tid] || { t: String(r[3] || ''), n: 0 }; b.titles[tid].n++; });
+    const avg = (list, k) => { const v2 = list.filter(x => x[k] !== '' && x[k] !== undefined && x[k] !== null).map(x => Number(x[k])); return v2.length ? v2.reduce((a, b) => a + b, 0) / v2.length : null; };
+    return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
+      const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
+      return { ...c, students: st.map(x => ({ name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent })),
+        pr: b.pr, sk: b.sk, all: b.all, books: b.books, top,
+        pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
   if (p.action === 'login') {
     const row = sh_('الحسابات').getDataRange().getValues().slice(1).find(r => String(r[0]) === String(p.user).trim() && String(r[1]) === String(p.pass).trim());
