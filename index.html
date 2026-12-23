@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سُهَيل — منصّة الفهم القرائي</title>
@@ -791,6 +792,10 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
+const APP_VER = '202612231313';
+(async () => { try{ if(!/github\.io$/.test(location.hostname)) return; const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
+  if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} })();
+
 /* =============== الإعداد ===============
    لربط المنصة بجدول Google: الصقي رابط تطبيق Apps Script (ينتهي بـ /exec) بين علامتي التنصيص.
    إن بقي فارغًا تعمل المنصة كاملة، ويُحفظ التقدّم في الهاتف فقط ولا يصل إلى الجدول. */
