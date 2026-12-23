@@ -43,6 +43,10 @@ const TCOLS = [
 ];
 const ACOLS = ['المفتاح','الاسم','الصف','النص','السؤال','الإجابة','التاريخ','تقييم المعلّمة','ملاحظة المعلّمة','رمز الصف'];
 const GRADES = ['٠ لا يجيب','١ يجيب دون دليل','٢ يجيب بدليل من النص','٣ يجيب بدليل ويعلّل'];
+
+// تعديل قائمة الطلاب: الأسماء المعدّلة والمحذوفون تحفظهم خصائص البرنامج حتّى لا تعيدهم مزامنة الطالب
+const propJ_ = (k, d) => { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || '') || d; } catch (e) { return d; } };
+const propSet_ = (k, v) => PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(v));
 function ansSheet_() { const a = sh_('إجابات مكتوبة'); if (String(a.getRange(1, 9).getValue()) !== ACOLS[8]) a.getRange(1, 9, 1, 2).setValues([[ACOLS[8], ACOLS[9]]]).setFontWeight('bold').setBackground('#f3ead9'); return a; }
 const gnum_ = v => { const i = GRADES.indexOf(String(v)); if (i > -1) return i; const m = String(v).match(/^[0-9٠-٩]/); return m ? '0123456789٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]) % 10 : null; };
 const P = {1:'أجد المعلومة', 2:'أستنتج', 3:'أحلّل وأربط', 4:'أقيّم وأبدع'};
@@ -156,14 +160,16 @@ function doGet(e) {
     const avg = (list, k) => { const v2 = list.filter(x => x[k] !== '' && x[k] !== undefined && x[k] !== null).map(x => Number(x[k])); return v2.length ? v2.reduce((a, b) => a + b, 0) / v2.length : null; };
     return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
       const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
-      return { ...c, students: st.map(x => ({ name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent })),
+      return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent })),
         pr: b.pr, sk: b.sk, all: b.all, books: b.books, top, answers: ANS[c.code] || [],
         pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
   if (p.action === 'login') {
     const row = sh_('الحسابات').getDataRange().getValues().slice(1).find(r => String(r[0]) === String(p.user).trim() && String(r[1]) === String(p.pass).trim());
     if (!row) return out_({ ok: false });
+    if (propJ_('DELETED', []).indexOf(String(row[2])) > -1) return out_({ ok: false, deleted: true });
     let state = null; try { state = JSON.parse(row[5]); } catch (err) {}
+    const rn = propJ_('RENAMES', {})[String(row[2])]; if (state && rn) state.name = rn;
     return out_(state ? { ok: true, state } : { ok: false });
   }
   if (p.action === 'impact') {
@@ -192,7 +198,11 @@ function doPost(e) {
       const g = Number(b.g); a.getRange(i + 1, 8, 1, 3).setValues([[g >= 0 && g <= 3 ? GRADES[g] : '', String(b.note || '').slice(0, 300), String(st.cls)]]);
       return out_({ ok: true });
     }
+    if (b.action === 'tstu') return out_(tstu_(b));
     if (b.action !== 'sync' || !b.row || !b.row.id) return out_({ error: 'bad request' });
+    if (propJ_('DELETED', []).indexOf(String(b.row.id)) > -1) return out_({ ok: false, deleted: true });
+    const rename = propJ_('RENAMES', {})[String(b.row.id)];
+    if (rename) { b.row.name = rename; (b.answers || []).forEach(x => x.name = rename); (b.log || []).forEach(x => x.name = rename); if (b.state) b.state.name = rename; }
 
     const s = sh_('الطلاب');
     const ids = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
@@ -241,7 +251,7 @@ function doPost(e) {
       const row = [b.row.user, b.row.pass, b.row.id, b.row.name, b.row.school, JSON.stringify(b.state), new Date()];
       if (i > 0) ac.getRange(i + 1, 1, 1, 7).setValues([row]); else ac.appendRow(row);
     }
-    return out_({ ok: true, fb });
+    return out_({ ok: true, fb, name: rename || null });
   } catch (err) {
     return out_({ error: String(err) });
   } finally {
@@ -273,6 +283,32 @@ function allCls_() {
   return sh_('الصفوف').getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({ code: String(r[0]), grade: Number(r[1]), sec: String(r[2] || ''), tid: String(r[3]), teacher: String(r[4]), school: String(r[5]), gov: String(r[6]), grp: String(r[7] || 'سُهيل') }));
 }
 function cls_(code) { code = String(code || '').toUpperCase().trim(); return code ? allCls_().find(c => c.code === code) || null : null; }
+
+function tstu_(b) {
+  const t = teacher_(b.user, b.pass); if (!t) return { ok: false };
+  const codes = new Set(allCls_().filter(c => c.tid === t.tid).map(c => c.code));
+  const s = sh_('الطلاب'); const v = s.getDataRange().getValues(); const head = v[0].map(String);
+  const ci = k => head.indexOf(COLS.find(c => c[0] === k)[1]);
+  const iid = ci('id'), icls = ci('cls'), iname = ci('name');
+  const r = v.findIndex((row, i) => i > 0 && String(row[iid]) === String(b.id));
+  if (r < 1 || !codes.has(String(v[r][icls]))) return { ok: false };
+  const ac = sh_('الحسابات'); const av = ac.getDataRange().getValues();
+  const ar = av.findIndex((row, i) => i > 0 && String(row[2]) === String(b.id));
+  if (b.op === 'rename') {
+    const name = String(b.name || '').trim().slice(0, 40); if (name.length < 2) return { ok: false };
+    s.getRange(r + 1, iname + 1).setValue(name);
+    if (ar > 0) { ac.getRange(ar + 1, 4).setValue(name); try { const st = JSON.parse(av[ar][5]); st.name = name; ac.getRange(ar + 1, 6).setValue(JSON.stringify(st)); } catch (e) {} }
+    const R = propJ_('RENAMES', {}); R[String(b.id)] = name; propSet_('RENAMES', R);
+    return { ok: true };
+  }
+  if (b.op === 'delete') {
+    const D = propJ_('DELETED', []); if (D.indexOf(String(b.id)) < 0) D.push(String(b.id)); propSet_('DELETED', D);
+    s.getRange(r + 1, icls + 1).setValue(String(v[r][icls]) + ' (محذوف)');
+    return { ok: true };
+  }
+  return { ok: false };
+}
+
 function teacher_(user, pass) {
   const r = sh_('المعلّمات').getDataRange().getValues().slice(1).find(x => String(x[4]) === String(user || '').trim() && String(x[5]) === String(pass || '').trim());
   return r ? { tid: String(r[0]), name: String(r[1]), school: String(r[2]), gov: String(r[3]), user: String(r[4]), pass: String(r[5]) } : null;

@@ -76,6 +76,8 @@ input[type=text],input[type=tel],input[type=password],input:not([type]),select,t
 .fbi{border-top:1px dashed var(--line);padding:11px 0 6px}.fbi:first-of-type{border-top:0;padding-top:0}.fbt{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6c6660;margin-bottom:3px}.fbs{display:flex;gap:2px}.fbp{font-size:12px;color:#9a9086}.fbq{font-size:13.5px;color:#3c5a73;margin-bottom:6px}.fba{font-family:Amiri,serif;font-size:17px;line-height:1.8;background:#f6eedf;border-radius:12px;padding:5px 12px;margin-bottom:6px}.fbl{font-size:13px;font-weight:500;color:#3f7a55;margin:2px 0 6px}.fbn{background:#e3f1e6;border-radius:12px;padding:7px 11px;font-size:13.5px;line-height:1.7}.fbn i{font-style:normal;font-size:11.5px;color:#3f7a55;margin-left:6px}
 .dk-ans{border-top:1px dashed var(--line);padding:12px 0 4px}.dk-ans:first-of-type{border-top:0;padding-top:0}.dk-who{display:flex;justify-content:space-between;font-size:12.5px;color:#6c6660;margin-bottom:4px}.dk-who b{color:var(--navy,#26384a);font-weight:500;font-size:14px}.dk-q{font-size:13px;color:#3c5a73;margin-bottom:6px}.dk-a{font-family:Amiri,serif;font-size:18px;line-height:1.8;background:#f6eedf;border-radius:12px;padding:6px 12px;margin-bottom:8px;white-space:pre-wrap}
 .dk-gr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.dk-g{border:1.5px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font:inherit;font-size:11px;line-height:1.35;background:#fff;color:#26384a;cursor:pointer}.dk-g b{display:block;font-size:15px;font-weight:600}.dk-g.on{background:#26384a;color:#fcf8f2;border-color:#26384a}.dk-note{display:flex;gap:6px}.dk-note input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}.dk-h .dk-badge{background:#a8594a;color:#fff;border-radius:999px;font-size:11.5px;padding:1px 9px;margin-right:6px;font-weight:400}.dk-more summary{cursor:pointer;font-size:13px;color:#a8594a;margin-top:8px}
+.dk-er{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}.dk-er input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;background:#fff}.dk-sv{background:#26384a;color:#fcf8f2;border:0;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}.dk-del{border:1.5px solid #a8594a;background:transparent;color:#a8594a;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.dk-cf{flex-direction:column;align-items:flex-start;background:#f8e4dc;border-radius:12px;padding:10px 12px;border:0;margin:6px 0}.dk-cf b{font-weight:500;font-size:13.5px}.dk-cf span{font-size:12px;color:#5e4a44;line-height:1.7}.dk-cf div{display:flex;gap:6px;margin-top:6px}.dk-del2{background:#a8594a;color:#fff;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}.dk-no{border:1.5px solid #26384a;background:transparent;color:#26384a;border-radius:10px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
 .ttabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.ttab{flex:none;border:1.5px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;background:var(--paper);white-space:nowrap;color:var(--deep);cursor:pointer}.ttab.on{background:#26384a;color:#fcf8f2;border-color:#26384a}.ttab bdi{letter-spacing:1px;font-weight:600;margin-right:4px}.tform[hidden]{display:none}
 .dk-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:620px){.dk-kpis{grid-template-columns:repeat(4,1fr)}}.dk-kp{border-radius:16px;padding:12px 12px 10px;color:#2f2d2b}.dk-kp b{display:block;font-size:28px;font-weight:600;line-height:1.1;color:#26384a}.dk-kp span{font-size:12.5px}.dk-kp small{display:block;font-size:11px;color:#5e5a55;margin-top:2px}
 .dk-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}.dk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.dk-h h2{font-size:17px;font-weight:500;margin:0}.dk-h span{font-size:12px;color:#6c6660}
@@ -792,7 +794,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612231313';
+const APP_VER = '202612231324';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1000,6 +1002,8 @@ async function sync(){ if(S.me && S.me.preview) return;
   if(!CONFIG.api || !S.me || S.me.guest) return;
   const q = (S.me.queue || []).slice(), body = JSON.stringify({action:'sync', row:sheetRow(S.me), answers:answers(S.me), log:readLog(S.me), attempts:q, pens:pensOut(S.me), state:(({queue, photo, ...rest}) => rest)(S.me)});
   try{ const res = await fetch(CONFIG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); const j = await res.json();
+    if(j.deleted){ toast('حسابك لم يعد في صفّه. راجع معلّمتك.'); S.me = null; try{ localStorage.removeItem(KEY); }catch(e){} AUTH = 'login'; location.hash = 'me'; render(); return; }
+    if(j.ok && j.name && S.me.name !== j.name){ S.me.name = j.name; store(); render(); }
     if(j.ok){ S.me.queue = (S.me.queue || []).slice(q.length);
       if(Array.isArray(j.fb)){ const old = S.me.fb || {}; let nw = false; const fb = {}; j.fb.forEach(x => { fb[x.key] = {g:x.g, note:x.note}; const o = old[x.key]; if(!o || o.g !== x.g || o.note !== x.note) nw = true; }); S.me.fb = fb; if(nw) S.me.fbNew = true; if(nw && (location.hash === '#me')) render(); }
       store(); } }
@@ -1346,7 +1350,7 @@ function bindCls(){ const i = $('#clsin'); if(!i) return; i.addEventListener('in
 
 /* ---------- لوحة المعلّمة ---------- */
 const TKEY = 'mirsal-teacher';
-let TG = {};
+let TG = {}, TEDIT = null, TDEL = null;
 let TCH = (() => { try{ return JSON.parse(localStorage.getItem(TKEY)); }catch(e){ return null; } })(), TDATA = null, TAUTH = 'new', TOPEN = null, TCRED = false, TSHOW = null;
 const saveT = () => { try{ TCH ? localStorage.setItem(TKEY, JSON.stringify(TCH)) : localStorage.removeItem(TKEY); }catch(e){} };
 let TLOADING = false, TFAIL = false; const TDKEY = 'suhail-tdata';
@@ -1448,7 +1452,14 @@ function tDash(c){
   const dot = s => s.ago === null || s.ago >= 7 ? '#a8594a' : s.ago >= 4 ? '#e0a93b' : '#3f7a55';
   const rows = st.slice().sort((a, b) => (a.ago ?? 1e4) - (b.ago ?? 1e4) || (b.texts || 0) - (a.texts || 0));
   const open = TSHOW === c.code;
-  const tbl = `<div class="dk-card"><div class="dk-h"><h2>الطلاب</h2><span>الأحدث قراءةً أوّلًا</span></div>
+  const editing = TEDIT === c.code; let tblE = '';
+  if(editing){
+    const rowsE = rows.map(s => TDEL === s.id ? `<div class="dk-er dk-cf"><b>حذف «${esc(s.name)}» من الصفّ؟</b><span>يُحذف الطالب من قائمتك ولا يستطيع الدخول، وتبقى قراءاته في الجدول للبحث.</span><div><button type="button" class="dk-del2" data-act="tdelyes" data-id="${esc(s.id)}">نعم، احذفي</button><button type="button" class="dk-no" data-act="tdelno">تراجع</button></div></div>`
+      : `<div class="dk-er"><input data-rn="${esc(s.id)}" value="${esc(s.name)}" maxlength="40" aria-label="اسم الطالب"><button type="button" class="dk-sv" data-act="trename" data-id="${esc(s.id)}">حفظ</button><button type="button" class="dk-del" data-act="tdel" data-id="${esc(s.id)}">حذف</button></div>`).join('');
+    tblE = `<div class="dk-card"><div class="dk-h"><h2>الطلاب</h2><button type="button" class="linkish" data-act="tedit" data-v="">تمّ ✓</button></div>
+      <p class="sub" style="margin:0 0 8px;font-size:12.5px">عدّلي الاسم ثمّ «حفظ»، أو احذفي طالبًا من الصفّ.</p>${rowsE}</div>`;
+  }
+  const tbl = `<div class="dk-card"><div class="dk-h"><h2>الطلاب</h2><span>الأحدث قراءةً أوّلًا · <button type="button" class="linkish" data-act="tedit" data-v="${esc(c.code)}">تعديل القائمة</button></span></div>
    <table class="dk-tbl"><tr><th>الطالب</th><th>الكتب</th><th>آخر قراءة</th><th>البداية</th><th>الآن</th></tr>
    ${rows.map(s => `<tr><td class="n"><span class="dk-dot" style="background:${dot(s)}"></span>${esc(s.name)}</td><td>${AR(s.texts || 0)}</td><td>${tAgoTxt(s.ago)}</td><td>${tPc(s.pre)}</td><td>${tPc(s.now)}</td></tr>`).join('')}</table>
    <div class="dk-lg"><span class="dk-dot" style="background:#3f7a55"></span>نشط · <span class="dk-dot" style="background:#e0a93b"></span>لم يقرأ منذ ٤ أيّام · <span class="dk-dot" style="background:#a8594a"></span>لم يبدأ أو انقطع أسبوعًا<br>«الآن» تظهر بعد ٤ نصوص: متوسّط آخر ثلاثة.</div>
@@ -1465,7 +1476,7 @@ function tDash(c){
   const ac = ans.length ? `<div class="dk-card"><div class="dk-h"><h2>إجابات تنتظر تقييمك${todo.length ? `<span class="dk-badge">${AR(todo.length)}</span>` : ''}</h2><span>الأقدم أوّلًا</span></div>
     ${todo.length ? todo.map(card).join('') : '<p class="sub" style="margin:0">قيّمتِ كلّ الإجابات. أحسنتِ!</p>'}
     ${done.length ? `<details class="dk-more"><summary>إجابات قيّمتِها (${AR(done.length)})</summary>${done.map(card).join('')}</details>` : ''}</div>` : '';
-  return kp + bars + sw + ac + tb + tbl;
+  return kp + bars + sw + ac + tb + (editing ? tblE : tbl);
 }
 
 const GRN = ['تحتاج الإجابة إلى محاولة أخرى', 'إجابتك تحتاج إلى دليل من النص', 'إجابتك فيها دليل من النص', 'إجابتك فيها دليل وتعليل'];
@@ -1497,6 +1508,17 @@ async function tGrade(k, btn){
     try{ localStorage.setItem(TDKEY, JSON.stringify({tid:TCH.tid, d:TDATA})); }catch(e){}
     toast('حُفظ التقييم، ويراه الطالب في «رفّي».'); render();
   }catch(e){ btn.disabled = false; btn.textContent = 'حفظ'; toast('تعذّر الحفظ، أعيدي المحاولة.'); }
+}
+
+async function tStu(id, op, name, btn){
+  btn.disabled = true;
+  try{ const r = await fetch(CONFIG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'tstu', user:TCH.user, pass:TCH.pass, id, op, name})}); const j = await r.json();
+    if(!j.ok) throw 0;
+    (TDATA.classes || []).forEach(c => { if(op === 'delete'){ const gone = (c.students || []).find(s => s.id === id); c.students = (c.students || []).filter(s => s.id !== id); if(gone) c.answers = (c.answers || []).filter(x => !x.key.startsWith(id + '|')); }
+      else (c.students || []).forEach(s => { if(s.id === id) s.name = name; }); });
+    try{ localStorage.setItem(TDKEY, JSON.stringify({tid:TCH.tid, d:TDATA})); }catch(e){}
+    TDEL = null; toast(op === 'delete' ? 'حُذف الطالب من الصفّ.' : 'حُفظ الاسم.'); render();
+  }catch(e){ btn.disabled = false; toast('تعذّر الحفظ. تأكّدي من نشر Code.gs الجديد، ثمّ أعيدي المحاولة.'); }
 }
 function tPrint(code){
   const c = (TDATA.classes || []).find(x => x.code === code); if(!c) return;
@@ -2032,6 +2054,11 @@ document.addEventListener('click', e => {
   if(act === 'tretry'){ TFAIL = false; render(); return; }
   if(act === 'topen'){ TOPEN = v; TSHOW = null; render(); return; }
   if(act === 'tnew'){ const f = $('#tnewf'); if(f){ f.hidden = !f.hidden; if(!f.hidden) f.scrollIntoView({behavior:'smooth', block:'center'}); } return; }
+  if(act === 'tedit'){ TEDIT = v || null; TDEL = null; render(); return; }
+  if(act === 'tdel'){ TDEL = a.dataset.id; render(); return; }
+  if(act === 'tdelno'){ TDEL = null; render(); return; }
+  if(act === 'tdelyes'){ tStu(a.dataset.id, 'delete', null, a); return; }
+  if(act === 'trename'){ const inp = document.querySelector(`[data-rn="${CSS.escape(a.dataset.id)}"]`); const nm = inp ? inp.value.trim() : ''; if(nm.length < 2){ toast('اكتبي الاسم.'); return; } tStu(a.dataset.id, 'rename', nm, a); return; }
   if(act === 'tg'){ const k = a.dataset.k, inp = document.querySelector(`[data-note="${CSS.escape(k)}"]`); TG[k] = {g:+v, note: inp ? inp.value : ((TG[k] || {}).note || '')}; a.parentNode.querySelectorAll('.dk-g').forEach(b => b.classList.toggle('on', b === a)); return; }
   if(act === 'tgsave'){ tGrade(a.dataset.k, a); return; }
   if(act === 'tcred'){ TSHOW = TSHOW === v ? null : v; render(); return; }
@@ -2087,7 +2114,7 @@ document.addEventListener('submit', async e => {
     if(f.dataset.form === 'login'){
       if(!CONFIG.api){ toast('الدخول من جهاز آخر يعمل بعد ربط المنصّة بالجدول.'); return; }
       const r = await fetch(`${CONFIG.api}?action=login&user=${encodeURIComponent(d.user.trim())}&pass=${encodeURIComponent(d.pass.trim())}`); const j = await r.json();
-      if(!j.ok){ toast('اسم المستخدم أو الرقم السرّي غير صحيح.'); return; }
+      if(!j.ok){ toast(j.deleted ? 'هذا الحساب لم يعد في صفّه. راجع معلّمتك.' : 'اسم المستخدم أو الرقم السرّي غير صحيح.'); return; }
       S.me = j.state; store(); location.hash = 'me'; render(); scrollTo(0,0); return;
     }
     if(f.dataset.form === 'treg'){
