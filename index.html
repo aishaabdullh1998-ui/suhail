@@ -1624,6 +1624,7 @@ function start(id){
   if(!S.me){ PENDING = id; location.hash = 'me'; return; }
   const slot = TESTNAME[id] ? id : null;
   if(!slot && S.me.group === 'ضابطة'){ toast('صفّك يشارك في الاختبارات فقط.'); return; }
+  if(!slot && !S.me.pre){ toast('ابدأ أوّلًا باختبار البداية، ثمّ تُفتح لك القصص.'); location.hash = 'me'; return; }
   if(slot) id = formFor(S.me, slot);
   const t = textById(id); if(!t) return;
   const test = t.kind === 'test';
