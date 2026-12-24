@@ -167,20 +167,28 @@ function doGet(e) {
     const clsOf = {}; studs.forEach(x => clsOf[String(x.id)] = String(x.cls));
     const A = {}; const box = c => A[c] = A[c] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], books: 0, titles: {} };
     // المحاولة الأولى فقط: مهارات الصفّ ودقّته
+    const P = {}; const pbox = id => P[id] = P[id] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], log: [] };
     rows_(sh_('المحاولات'), TCOLS).forEach(x => { const c = String(x.cls); if (!codes.has(c) || Number(x.try) !== 1 || x.t === 'دليل') return;
       const b = box(c), ok = Number(x.ok) ? 1 : 0; b.all[0] += ok; b.all[1]++;
+      // الطالب وحده: لصفحته في لوحة المعلّمة (اختبارات القياس لا تدخل)
+      if (!/^t[ab12]$/.test(String(x.text))) { const q = pbox(String(x.id)); q.all[0] += ok; q.all[1]++;
+        if (q.pr[x.p]) { q.pr[x.p][0] += ok; q.pr[x.p][1]++; }
+        if (x.sk) { q.sk[x.sk] = q.sk[x.sk] || [0,0]; q.sk[x.sk][0] += ok; q.sk[x.sk][1]++; } }
       if (b.pr[x.p]) { b.pr[x.p][0] += ok; b.pr[x.p][1]++; }
       if (x.sk) { b.sk[x.sk] = b.sk[x.sk] || [0,0]; b.sk[x.sk][0] += ok; b.sk[x.sk][1]++; } });
     // الكتب المقروءة في الصفّ
     sh_('سجلّ القراءة').getDataRange().getValues().slice(1).forEach(r => { const key = String(r[0]), id = String(r[1]), c = clsOf[id]; if (!c) return;
-      const b = box(c), tid = key.split('|')[1] || ''; b.books++; b.titles[tid] = b.titles[tid] || { t: String(r[3] || ''), n: 0 }; b.titles[tid].n++; });
+      const b = box(c), tid = key.split('|')[1] || ''; b.books++; b.titles[tid] = b.titles[tid] || { t: String(r[3] || ''), n: 0 }; b.titles[tid].n++;
+      const dt = r[6] instanceof Date ? Utilities.formatDate(r[6], 'Asia/Muscat', 'yyyy-MM-dd') : String(r[6] || '');
+      if (!/^t[ab12]$/.test(tid)) pbox(id).log.push({ tid, t: String(r[3] || ''), tl: r[5], date: dt, n: r[7], acc: r[8], hq: r[13], joy: r[19] }); });
     const ANS = {};
     ansSheet_().getDataRange().getValues().slice(1).forEach(r => { const key = String(r[0]), c = clsOf[key.split('|')[0]]; if (!c) return;
       (ANS[c] = ANS[c] || []).push({ key, name: String(r[1]), text: String(r[3]), q: String(r[4]), a: String(r[5]), date: r[6] instanceof Date ? Utilities.formatDate(r[6], 'Asia/Muscat', 'yyyy-MM-dd') : String(r[6]), g: String(r[7]) === '' ? null : gnum_(r[7]), note: String(r[8] || '') }); });
     const avg = (list, k) => { const v2 = list.filter(x => x[k] !== '' && x[k] !== undefined && x[k] !== null).map(x => Number(x[k])); return v2.length ? v2.reduce((a, b) => a + b, 0) / v2.length : null; };
     return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
       const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
-      return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent })),
+      return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent,
+        level: x.level, lvl0: x.lvl0, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [] }) })),
         pr: b.pr, sk: b.sk, all: b.all, books: b.books, top, answers: ANS[c.code] || [],
         pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
