@@ -350,12 +350,12 @@ body.onhome .topbar{display:none}
 .loginbox label{display:flex;flex-direction:column;font-size:13px;gap:4px}
 .loginbox input{background:transparent;border:0;border-bottom:1px solid #e9dfd2;color:#fff}
 .loginbox input::placeholder{color:#e9dfd2}
-.zbar{display:inline-flex;align-items:center;gap:2px;background:#fffdf8;border:1.5px solid #26384a33;border-radius:999px;padding:3px 4px 3px 3px}
-.zbar b{font-weight:400;font-size:12.5px;color:#6c6660;padding:0 8px 0 4px;white-space:nowrap}
-.zbar button{min-width:46px;height:42px;border:0;border-radius:999px;background:#f3ead9;font-family:Amiri,serif;color:#26384a;cursor:pointer;line-height:1}
-.zbar button.zs,.zbar button.zl{font-family:'Readex Pro',sans-serif;font-size:26px;font-weight:500}
-.zbar button:disabled{opacity:.3;cursor:default}
-.zbar i{display:flex;gap:3px;padding:0 6px}.zbar i s{width:6px;height:6px;border-radius:50%;background:#e2d6c4;text-decoration:none}.zbar i s.on{background:#a8594a}
+.zbar{display:inline-flex;align-items:center;background:#fffdf8;border:1px solid #26384a26;border-radius:999px;padding:2px;box-shadow:0 1px 0 rgba(38,56,74,.05)}
+.zbar button{width:38px;height:38px;border:0;border-radius:50%;background:transparent;font-family:'Readex Pro',sans-serif;font-size:21px;line-height:1;color:#26384a;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zbar button:active:not(:disabled){background:#f3ead9}.zbar button:disabled{opacity:.25;cursor:default}
+.zbar b{font-weight:400;color:#6c6660;font-size:12px;padding:0 4px;white-space:nowrap;line-height:1}
+.stamprow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-bottom:4px}.stamprow .placestamp{margin:0!important}
+@media(min-width:641px){.stamprow{justify-content:flex-end;padding-left:104px;margin-top:-6px}}
 .ttsbar{display:flex;gap:6px;flex-wrap:wrap}
 .ttsbar .chip{display:inline-flex;align-items:center;gap:6px}
 .ttsbar .chip.on{background:var(--deep);color:var(--paper);border-color:var(--deep)}
@@ -807,7 +807,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612241802';
+const APP_VER = '202612241810';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1196,7 +1196,7 @@ const ZL = [1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 let ZI = (() => { try{ const v = +localStorage.getItem('suhail-z'); return v >= 0 && v < ZL.length ? v : 0; }catch(e){ return 0; } })();
 const applyZ = () => document.documentElement.style.setProperty('--z', ZL[ZI]);
 applyZ();
-function zbar(){ return `<div class="zbar" role="group" aria-label="حجم الخط"><b>حجم الخط</b><button type="button" class="zs" data-act="zoom" data-v="-1" aria-label="تصغير الخط" ${ZI === 0 ? 'disabled' : ''}>−</button><i aria-hidden="true">${ZL.map((x,i) => `<s class="${i <= ZI ? 'on' : ''}"></s>`).join('')}</i><button type="button" class="zl" data-act="zoom" data-v="1" aria-label="تكبير الخط" ${ZI === ZL.length - 1 ? 'disabled' : ''}>+</button></div>`; }
+function zbar(){ return `<div class="zbar" role="group" aria-label="حجم الخط" title="حجم الخط" style="--zi:${ZI}"><button type="button" data-act="zoom" data-v="-1" aria-label="تصغير الخط" ${ZI === 0 ? 'disabled' : ''}>−</button><b aria-hidden="true">حجم الخط</b><button type="button" data-act="zoom" data-v="1" aria-label="تكبير الخط" ${ZI === ZL.length - 1 ? 'disabled' : ''}>+</button></div>`; }
 function setZ(i){ ZI = Math.max(0, Math.min(ZL.length - 1, i)); try{ localStorage.setItem('suhail-z', ZI); }catch(e){} applyZ(); document.querySelectorAll('.zbar').forEach(e => e.outerHTML = zbar()); }
 /* ---------- عرض النص ---------- */
 function rich(s){ return esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, (m,w,mean) => `<button type="button" class="w" data-act="word" data-w="${w}" data-m="${mean}">${w}</button>`); }
@@ -1830,11 +1830,10 @@ V.read = () => {
   <div style="display:flex;gap:6px">${r.test ? '' : `<button class="chip" data-act="mode" data-v="all" aria-pressed="${S.mode==='all'}">النصّ كاملًا</button><button class="chip" data-act="mode" data-v="para" aria-pressed="${S.mode==='para'}">فقرةً فقرة</button>`}</div>
   ${r.test ? '' : `<button class="chip pen ${S.pen ? 'on' : ''}" data-act="pen" aria-pressed="${!!S.pen}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="currentColor"/></svg> قلم القارئ</button>`}
   ${r.test || tierOf(t).k !== 1 ? '' : ttsBar()}
-  ${zbar()}
  </div>
  <div class="quiet"><div class="qwrap">
  <div class="page" style="width:100%;margin:0">
-  ${sec ? `<div class="placestamp" style="background:var(${sec.color})"><div class="stamp" style="border-color:var(--paper)"><span style="font-family:'Rakkas',serif;font-size:15px;line-height:1.4">${esc(sec.name)}</span><span>${tierOf(t).n} · ${AR(t.level)}</span></div></div>` : ''}
+  <div class="stamprow">${sec ? `<div class="placestamp" style="background:var(${sec.color})"><div class="stamp" style="border-color:var(--paper)"><span style="font-family:'Rakkas',serif;font-size:15px;line-height:1.4">${esc(sec.name)}</span><span>${tierOf(t).n} · ${AR(t.level)}</span></div></div>` : '<span></span>'}${zbar()}</div>
   <article class="sheet" id="sheet" style="--fs:${S.fs}px">
    ${r.test ? `<span class="kick">${TESTNAME[r.slot]} · اقرأ النصّ جيّدًا، ثمّ أجب عن ${AR(t.qs.length)} ${t.qs.length > 10 ? 'سؤالًا' : 'أسئلة'}${r.id === 'ta' ? ' · النصّ الأوّل من اثنين' : r.id === 'tb' ? ' · النصّ الثاني والأخير' : ''}</span>` : ''}
    <h1>${esc(t.title)}</h1>
