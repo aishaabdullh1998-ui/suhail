@@ -807,7 +807,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612251237';
+const APP_VER = '202612251238';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1107,7 +1107,7 @@ function mySkills(st){
 const TESTNAME = {pre:'اختبار البداية', post:'اختبار النهاية', delayed:'اختبار المتابعة'};
 let DELOPEN = false;
 const delayedAvailable = st => st.post && !st.delayed && DELOPEN;
-const POSTRULE = {texts:12, sections:3, days:28};
+const POSTRULE = {texts:12, sections:3, days:42};
 const postProgress = st => { const ids = Object.keys(st.results||{}).filter(id => textById(id) && textById(id).kind !== 'test');
   const secs = new Set(ids.map(id => textById(id).section)).size;
   const days = st.pre && st.pre.date ? Math.floor((Date.now() - new Date(st.pre.date).getTime()) / 864e5) : 0;
