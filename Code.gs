@@ -32,7 +32,8 @@ const COLS = [
   ['week','إنجاز هذا الأسبوع'], ['plan','الخطّة'], ['words','الكلمات التي جمعها'], ['cls','رمز الصف'], ['teacher','المعلّمة'], ['updated','آخر تحديث'],
   ['preQ1','بداية س١ (أجد: المعلومة الصريحة)'], ['preQ2','بداية س٢ (أجد: المعلومة الصريحة)'], ['preQ3','بداية س٣ (أحلّل: الصورة الفنية)'], ['preQ4','بداية س٤ (أستنتج: السبب والنتيجة)'], ['preQ5','بداية س٥ (أستنتج: السبب والنتيجة)'], ['preQ6','بداية س٦ (أحلّل: بناء النص)'], ['preQ7','بداية س٧ (أقيّم: الحكم بدليل)'], ['preQ8','بداية س٨ (أجد: المعلومة الصريحة)'], ['preQ9','بداية س٩ (أستنتج: ما لم يُقَل صراحة)'], ['preQ10','بداية س١٠ (أستنتج: السبب والنتيجة)'], ['preQ11','بداية س١١ (أستنتج: ما لم يُقَل صراحة)'], ['preQ12','بداية س١٢ (أحلّل: المقارنة)'], ['preQ13','بداية س١٣ (أحلّل: تتبّع الأحداث)'], ['preQ14','بداية س١٤ (أحلّل: الفكرة والربط)'], ['preQ15','بداية س١٥ (أقيّم: الحكم بدليل)'], ['preQ16','بداية س١٦ (أقيّم: غرض الكاتب)'],
   ['postQ1','نهاية س١ (أجد: المعلومة الصريحة)'], ['postQ2','نهاية س٢ (أجد: المعلومة الصريحة)'], ['postQ3','نهاية س٣ (أحلّل: الصورة الفنية)'], ['postQ4','نهاية س٤ (أستنتج: السبب والنتيجة)'], ['postQ5','نهاية س٥ (أستنتج: السبب والنتيجة)'], ['postQ6','نهاية س٦ (أحلّل: بناء النص)'], ['postQ7','نهاية س٧ (أقيّم: الحكم بدليل)'], ['postQ8','نهاية س٨ (أجد: المعلومة الصريحة)'], ['postQ9','نهاية س٩ (أستنتج: ما لم يُقَل صراحة)'], ['postQ10','نهاية س١٠ (أستنتج: السبب والنتيجة)'], ['postQ11','نهاية س١١ (أستنتج: ما لم يُقَل صراحة)'], ['postQ12','نهاية س١٢ (أحلّل: المقارنة)'], ['postQ13','نهاية س١٣ (أحلّل: تتبّع الأحداث)'], ['postQ14','نهاية س١٤ (أحلّل: الفكرة والربط)'], ['postQ15','نهاية س١٥ (أقيّم: الحكم بدليل)'], ['postQ16','نهاية س١٦ (أقيّم: غرض الكاتب)'],
-  ['p4','أقيّم٪ (من تقييم المعلّمة ونصوص الاختيار)']
+  ['p4','أقيّم٪ (من تقييم المعلّمة ونصوص الاختيار)'],
+  ['pre1st','اختبار البداية: المحاولة الأولى٪ (قبل الإعادة)'], ['pre1stItems','إجابات المحاولة الأولى بندًا بندًا']
 ];
 const LCOLS = [
   ['key','المفتاح'], ['id','المعرّف'], ['name','الاسم'], ['text','النص'], ['section','القسم'], ['tl','درجة النص'], ['date','التاريخ'], ['n','ترتيبه في رحلة الطالب'],
@@ -192,6 +193,7 @@ function doGet(e) {
     const clsOf = {}; studs.forEach(x => clsOf[String(x.id)] = String(x.cls));
     const A = {}; const box = c => A[c] = A[c] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], books: 0, titles: {} };
     // المحاولة الأولى فقط: مهارات الصفّ ودقّته
+    const RSP = propJ_('RESETS', {});
     const P = {}; const pbox = id => P[id] = P[id] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], log: [] };
     rows_(sh_('المحاولات'), TCOLS).forEach(x => { const c = String(x.cls); if (!codes.has(c) || Number(x.try) !== 1 || x.t === 'دليل') return;
       const b = box(c), ok = Number(x.ok) ? 1 : 0; b.all[0] += ok; b.all[1]++;
@@ -213,7 +215,7 @@ function doGet(e) {
     return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
       const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
       return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent,
-        level: x.level, lvl0: x.lvl0, p4: x.p4, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [] }) })),
+        level: x.level, lvl0: x.lvl0, p4: x.p4, pre1st: x.pre1st, retake: /إعادة/.test(String(x.preForm)), reset: RSP[String(x.id)] ? 1 : 0, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [] }) })),
         pr: b.pr, sk: b.sk, all: b.all, books: b.books, top, answers: ANS[c.code] || [],
         pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
@@ -258,6 +260,15 @@ function doPost(e) {
       return out_({ ok: true });
     }
     if (b.action === 'tstu') return out_(tstu_(b));
+    // المعلّمة تطلب إعادة اختبار البداية لطالب من صفّها
+    if (b.action === 'treset') {
+      const t = teacher_(b.user, b.pass); if (!t) return out_({ ok: false });
+      const codes = new Set(allCls_().filter(c => c.tid === t.tid).map(c => c.code)), id = String(b.id || '');
+      const st = rows_(sh_('الطلاب'), COLS).find(x => String(x.id) === id);
+      if (!st || !codes.has(String(st.cls))) return out_({ ok: false });
+      const R = propJ_('RESETS', {}); R[id] = String(Date.now()); propSet_('RESETS', R);
+      return out_({ ok: true });
+    }
     if (b.action !== 'sync' || !b.row || !b.row.id) return out_({ error: 'bad request' });
     if (propJ_('DELETED', []).indexOf(String(b.row.id)) > -1) return out_({ ok: false, deleted: true });
     const rename = propJ_('RENAMES', {})[String(b.row.id)];
@@ -267,6 +278,11 @@ function doPost(e) {
     const ids = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
     b.row.updated = new Date();
     [['preItems','preForm'], ['postItems','postForm'], ['delItems','delForm']].forEach(([it, fm]) => { b.row[fm] = formOf_(b.row[it]); });
+    if (b.row.preRetake && b.row.preForm) b.row.preForm += ' — إعادة';
+    // طلب إعادة الاختبار: يُرسَل حتّى يؤكّد الجهاز أنّه نفّذه
+    const RS = propJ_('RESETS', {}), rsv = RS[String(b.row.id)];
+    if (rsv && String(b.row.resetAck) === rsv) { delete RS[String(b.row.id)]; propSet_('RESETS', RS); }
+    const resetOut = rsv && String(b.row.resetAck) !== rsv ? rsv : '';
     ['pre', 'post'].forEach(k => { const it = String(b.row[k + 'Items'] || ''); for (let i = 0; i < 16; i++) b.row[k + 'Q' + (i + 1)] = it[i] === undefined ? '' : Number(it[i]); });
     // تُكتب الإجابات أوّلًا ثمّ يُحسب «أقيّم» من تقييمات المعلّمة
     const a = ansSheet_();
@@ -314,7 +330,7 @@ function doPost(e) {
       const row = [b.row.user, b.row.pass, b.row.id, b.row.name, b.row.school, JSON.stringify(b.state), new Date()];
       if (i > 0) ac.getRange(i + 1, 1, 1, 7).setValues([row]); else ac.appendRow(row);
     }
-    return out_({ ok: true, fb, name: rename || null });
+    return out_({ ok: true, fb, name: rename || null, reset: resetOut || null });
   } catch (err) {
     return out_({ error: String(err) });
   } finally {

@@ -807,7 +807,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612251409';
+const APP_VER = '202612251413';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1003,6 +1003,7 @@ function sheetRow(st){
     cls: st.cls || '', teacher: st.teacher || '', user: st.user || '', pass: st.pass || '', group: st.group || 'مستقلّ', gov: st.gov || '', country: st.country || '', consent: st.consent ? 'نعم' : '',
     delayed: st.delayed ? pct(st.delayed.all) : '', preDate: st.pre?.date || '', postDate: st.post?.date || '', delDate: st.delayed?.date || '',
     preForm: st.pre ? 'موحّد' : '', postForm: st.post ? 'موحّد' : '', delForm: st.delayed ? 'موحّد' : '',
+    pre1st: st.preFirst ? pct(st.preFirst.all) : '', pre1stItems: st.preFirst?.items ? "'" + st.preFirst.items : '', preRetake: st.preFirst ? 1 : '', resetAck: st.resetAck || '',
     preItems: st.pre?.items ? "'" + st.pre.items : '', postItems: st.post?.items ? "'" + st.post.items : '', delItems: st.delayed?.items ? "'" + st.delayed.items : '' };
 }
 function answers(st){
@@ -1016,6 +1017,11 @@ async function sync(){ if(S.me && S.me.preview) return;
   const q = (S.me.queue || []).slice(), body = JSON.stringify({action:'sync', row:sheetRow(S.me), answers:answers(S.me), log:readLog(S.me), attempts:q, pens:pensOut(S.me), state:(({queue, photo, ...rest}) => rest)(S.me)});
   try{ const res = await fetch(CONFIG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); const j = await res.json();
     if(j.deleted){ toast('حسابك لم يعد في صفّه. راجع معلّمتك.'); S.me = null; try{ localStorage.removeItem(KEY); }catch(e){} AUTH = 'login'; location.hash = 'me'; render(); return; }
+    if(j.ok && j.reset && String(j.reset) !== String(S.me.resetAck || '')){
+      // المعلّمة طلبت إعادة اختبار البداية: تُحفظ المحاولة الأولى، ويُفتح الاختبار من جديد
+      if(S.me.pre && !S.me.preFirst) S.me.preFirst = S.me.pre;
+      S.me.pre = null; delete S.me.preP1; S.me.resetAck = j.reset; store();
+      toast('طلبت منك معلّمتك أن تعيد اختبار البداية.'); location.hash = 'me'; render(); setTimeout(sync, 800); }
     if(j.ok && j.name && S.me.name !== j.name){ S.me.name = j.name; store(); render(); }
     if(j.ok){ S.me.queue = (S.me.queue || []).slice(q.length);
       if(Array.isArray(j.fb)){ const old = S.me.fb || {}; let nw = false; const fb = {}; j.fb.forEach(x => { fb[x.key] = {g:x.g, note:x.note}; const o = old[x.key]; if(!o || o.g !== x.g || o.note !== x.note) nw = true; }); S.me.fb = fb; if(nw) S.me.fbNew = true; if(nw && (location.hash === '#me')) render(); }
@@ -1372,7 +1378,7 @@ function bindCls(){ const i = $('#clsin'); if(!i) return; i.addEventListener('in
 
 /* ---------- لوحة المعلّمة ---------- */
 const TKEY = 'mirsal-teacher';
-let TG = {}, TEDIT = null, TDEL = null, TSTU = null;
+let TG = {}, TEDIT = null, TDEL = null, TSTU = null, TRESET = null;
 let TCH = (() => { try{ return JSON.parse(localStorage.getItem(TKEY)); }catch(e){ return null; } })(), TDATA = null, TAUTH = 'new', TOPEN = null, TCRED = false, TSHOW = null;
 const saveT = () => { try{ TCH ? localStorage.setItem(TKEY, JSON.stringify(TCH)) : localStorage.removeItem(TKEY); }catch(e){} };
 let TLOADING = false, TFAIL = false; const TDKEY = 'suhail-tdata';
@@ -1501,6 +1507,14 @@ function tDash(c){
   if(TSTU){ const one = st.find(x => String(x.id) === String(TSTU)); if(one) return tStudent(one, c); }
   return kp + bars + sw + ac + tb + (editing ? tblE : tbl);
 }
+async function tReset(id, btn){
+  if(btn) btn.disabled = true;
+  try{ const r = await fetch(CONFIG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'treset', user:TCH.user, pass:TCH.pass, id})}); const j = await r.json();
+    if(!j.ok) throw 0; TRESET = null;
+    ((TDATA && TDATA.classes) || []).forEach(c => (c.students || []).forEach(x => { if(String(x.id) === String(id)) x.reset = 1; }));
+    toast('سيُطلب منه إعادة الاختبار حين يفتح المنصّة.'); render();
+  }catch(e){ if(btn) btn.disabled = false; toast('تعذّر الحفظ. تأكّدي من الاتّصال وحاولي مرّة أخرى.'); }
+}
 /* ---------- صفحة الطالب: رحلته ومهاراته ---------- */
 const tNum = v => v === null || v === undefined || v === '' ? null : Math.round(Number(v) <= 1 && !Number.isInteger(Number(v)) ? Number(v) * 100 : Number(v));
 function tChart(log, pre){
@@ -1561,7 +1575,10 @@ function tStudent(s, c){
    ${last.map(x => `<tr><td class="n">${esc(plainTitle(x.t || ''))}</td><td>${AR(x.tl || '')}</td><td>${tPc(x.acc)}</td><td>${x.hq ? AR(x.hq) : '—'}</td><td>${jo(x.joy)}</td></tr>`).join('')}</table></div>` : '';
   const my = (c.answers || []).filter(a => String(a.key).split('|')[0] === String(s.id));
   const ans = my.length ? `<div class="dk-card"><div class="dk-h"><h2>إجاباته المكتوبة</h2><span>${AR(my.length)}</span></div>${my.slice(0, 6).map(a => `<div class="dk-ans"><div class="dk-who"><b>${esc(plainTitle(a.text || ''))}</b><span>${a.g === null || a.g === undefined ? 'لم تُقيَّم' : ['لا يجيب','دون دليل','بدليل من النص','بدليل ويعلّل'][a.g]}</span></div><div class="dk-q">${esc(a.q)}</div><div class="dk-a">${esc(a.a)}</div></div>`).join('')}</div>` : '';
-  return `<div style="display:flex;flex-direction:column;gap:12px">${head + chart + proc + sw + lst + ans}</div>`;
+  const rs = s.reset ? `<p class="sub" style="margin:0">طلبتِ إعادة اختبار البداية، وتظهر له حين يفتح المنصّة.</p>` : s.retake ? `<p class="sub" style="margin:0">أعاد اختبار البداية${s.pre1st !== '' && s.pre1st !== undefined ? `. درجته في المحاولة الأولى: ${AR(tNum(s.pre1st))}٪` : ''}.</p>` : '';
+  const rbtn = `<div class="dk-card"><div class="dk-h"><h2>اختبار البداية</h2><span>${pre === null ? 'لم يؤدّه بعد' : 'درجته ' + AR(pre) + '٪'}</span></div>${rs}
+   ${pre !== null && !s.reset ? (TRESET === s.id ? `<div class="dk-tip" style="margin-top:8px"><b>إعادة الاختبار؟</b> تُحفظ درجته الأولى في الجدول، ويُطلب منه الاختبار من جديد حين يفتح المنصّة. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="treset" data-v="${esc(s.id)}">نعم، يعيده</button><button type="button" class="linkish" data-act="treset" data-v="">إلغاء</button></div></div>` : `<button type="button" class="linkish" data-act="tresetask" data-v="${esc(s.id)}" style="margin-top:8px">إعادة اختبار البداية</button>`) : ''}</div>`;
+  return `<div style="display:flex;flex-direction:column;gap:12px">${head + chart + proc + sw + lst + ans + rbtn}</div>`;
 }
 
 const GRN = ['تحتاج الإجابة إلى محاولة أخرى', 'إجابتك تحتاج إلى دليل من النص', 'إجابتك فيها دليل من النص', 'إجابتك فيها دليل وتعليل'];
@@ -2138,7 +2155,9 @@ document.addEventListener('click', e => {
   if(act === 'tout'){ if(S.me && S.me.preview) S.me = null; TCH = null; TDATA = null; saveT(); try{ localStorage.removeItem(TDKEY); }catch(e){} render(); return; }
   if(act === 'tretry'){ TFAIL = false; render(); return; }
   if(act === 'topen'){ TOPEN = v; TSHOW = null; TSTU = null; render(); return; }
-  if(act === 'tstu'){ TSTU = v || null; render(); scrollTo(0, 0); return; }
+  if(act === 'tstu'){ TSTU = v || null; TRESET = null; render(); scrollTo(0, 0); return; }
+  if(act === 'tresetask'){ TRESET = v; render(); return; }
+  if(act === 'treset'){ if(!v){ TRESET = null; render(); return; } tReset(v, a); return; }
   if(act === 'tnew'){ const f = $('#tnewf'); if(f){ f.hidden = !f.hidden; if(!f.hidden) f.scrollIntoView({behavior:'smooth', block:'center'}); } return; }
   if(act === 'tedit'){ TEDIT = v || null; TDEL = null; render(); return; }
   if(act === 'tdel'){ TDEL = a.dataset.id; render(); return; }
