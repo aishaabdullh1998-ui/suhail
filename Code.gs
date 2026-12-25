@@ -194,7 +194,11 @@ function doGet(e) {
     const A = {}; const box = c => A[c] = A[c] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], books: 0, titles: {} };
     // المحاولة الأولى فقط: مهارات الصفّ ودقّته
     const RSP = propJ_('RESETS', {});
-    const P = {}; const pbox = id => P[id] = P[id] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], log: [] };
+    const P = {}; const pbox = id => P[id] = P[id] || { pr: {1:[0,0],2:[0,0],3:[0,0],4:[0,0]}, sk: {}, all: [0,0], log: [], suq: {} };
+    // حوار سُهيل: كلّ سؤال حاور فيه سُهيلُ الطالبَ، وهل وصل بعده إلى الإجابة، وخطواته الصحيحة من أوّل مرّة
+    rows_(sh_('المحاولات'), TCOLS).forEach(x => { if (!codes.has(String(x.cls)) || !Number(x.su) || x.t === 'دليل') return;
+      const q = pbox(String(x.id)), k = x.text + '|' + x.qi, o = q.suq[k] = q.suq[k] || { tx: String(x.text), qi: Number(x.qi), ok: 0, st: String(x.sus || '').replace(/^'/, ''), d: x.date };
+      if (Number(x.ok)) o.ok = 1; if (String(x.sus || '').length > o.st.length) o.st = String(x.sus).replace(/^'/, ''); });
     rows_(sh_('المحاولات'), TCOLS).forEach(x => { const c = String(x.cls); if (!codes.has(c) || Number(x.try) !== 1 || x.t === 'دليل') return;
       const b = box(c), ok = Number(x.ok) ? 1 : 0; b.all[0] += ok; b.all[1]++;
       // الطالب وحده: لصفحته في لوحة المعلّمة (اختبارات القياس لا تدخل)
@@ -214,8 +218,9 @@ function doGet(e) {
     const avg = (list, k) => { const v2 = list.filter(x => x[k] !== '' && x[k] !== undefined && x[k] !== null).map(x => Number(x[k])); return v2.length ? v2.reduce((a, b) => a + b, 0) / v2.length : null; };
     return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
       const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
-      return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent,
-        level: x.level, lvl0: x.lvl0, p4: x.p4, pre1st: x.pre1st, retake: /إعادة/.test(String(x.preForm)), reset: RSP[String(x.id)] ? 1 : 0, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [] }) })),
+      return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', group: x.group || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent,
+        level: x.level, lvl0: x.lvl0, p4: x.p4, pre1st: x.pre1st, retake: /إعادة/.test(String(x.preForm)), reset: RSP[String(x.id)] ? 1 : 0, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [], suq: {} }) })).map(o => { const L = Object.values(o.suq || {}); delete o.suq;
+          o.su = { n: L.length, ok: L.filter(v => v.ok).length, s1: L.reduce((a, v) => a + (v.st.match(/1/g) || []).length, 0), sn: L.reduce((a, v) => a + v.st.length, 0), last: L.slice(-6).reverse() }; return o; }),
         pr: b.pr, sk: b.sk, all: b.all, books: b.books, top, answers: ANS[c.code] || [],
         pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
