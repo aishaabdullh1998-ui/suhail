@@ -808,7 +808,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612251425';
+const APP_VER = '202612251432';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1584,8 +1584,8 @@ function tStudent(s, c){
    ${!su.n ? `<p class="sub" style="margin:0">${/بلا/.test(grp) ? 'صفّه في مجموعة «بلا سُهَيل»، فلا يظهر له الحوار.' : 'لم يحتج إلى حوار سُهَيل بعد.'}</p>` : `
    <div class="dk-mini" style="grid-template-columns:repeat(3,1fr)"><div><b>${AR(su.n)}</b>${su.n > 2 && su.n < 11 ? 'أسئلة' : 'سؤالًا'} حاوره فيها</div><div><b style="color:#3f7a55">${AR(su.ok)}</b>وصل بعده إلى الإجابة</div><div><b>${su.sn ? AR(Math.round(su.s1 / su.sn * 100)) + '٪' : '—'}</b>خطوات أصاب فيها من أوّل مرّة</div></div>
    <p class="dk-story">${su.ok === su.n ? 'وصل إلى الإجابة الصحيحة بعد كلّ حوار.' : su.ok / su.n >= .6 ? `وصل إلى الإجابة بعد ${AR(su.ok)} من ${AR(su.n)} حوارات، فالحوار يساعده في أغلب الأحيان.` : `لم يصل إلى الإجابة إلا بعد ${AR(su.ok)} من ${AR(su.n)} حوارات، فقد يحتاج إلى شرحك المباشر في هذه الأسئلة.`}</p>
-   <table class="dk-tbl" style="margin-top:10px"><tr><th>النصّ</th><th>السؤال</th><th>الخطوات</th><th>بعد الحوار</th></tr>
-   ${(su.last || []).map(x => { const t = textById(x.tx), q = t && t.qs ? t.qs[x.qi] : null; return `<tr><td class="n">${esc(t ? plainTitle(t.title) : x.tx)}</td><td title="${q ? esc(q.q || '') : ''}">${AR(Number(x.qi) + 1)}</td><td><span class="dk-steps">${String(x.st || '').split('').map(c => `<i class="${c === '1' ? 'ok' : ''}"></i>`).join('')}</span></td><td>${x.ok ? '<b style="color:#3f7a55">✓ وصل</b>' : '<b style="color:#a8594a">✗ لم يصل</b>'}</td></tr>`; }).join('')}</table>
+   <table class="dk-tbl" style="margin-top:10px"><tr><th>النصّ</th><th>نوع السؤال</th><th>الخطوات</th><th>بعد الحوار</th></tr>
+   ${(su.last || []).map(x => { const t = textById(x.tx), q = t && t.qs ? t.qs[x.qi] : null; return `<tr><td class="n">${esc(t ? plainTitle(t.title) : x.tx)}</td><td>${q ? `<button type="button" class="linkish" style="font:inherit;color:inherit;text-decoration:underline dotted" data-act="tq" data-v="${esc(q.q || '')}">${SK[skOf(q)] ? esc(SK[skOf(q)].n) : TPN[q.p] || ''}</button>` : '—'}</td><td><span class="dk-steps">${String(x.st || '').split('').map(c => `<i class="${c === '1' ? 'ok' : ''}"></i>`).join('')}</span></td><td>${x.ok ? '<b style="color:#3f7a55">✓ وصل</b>' : '<b style="color:#a8594a">✗ لم يصل</b>'}</td></tr>`; }).join('')}</table>
    <div class="dk-lg"><span class="dk-steps"><i class="ok"></i></span> خطوة أصاب فيها من أوّل مرّة · <span class="dk-steps"><i></i></span> خطوة احتاج فيها إلى محاولة أخرى</div>`}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:12px">${head + chart + proc + sw + suc + lst + ans + rbtn}</div>`;
 }
@@ -2165,6 +2165,7 @@ document.addEventListener('click', e => {
   if(act === 'tretry'){ TFAIL = false; render(); return; }
   if(act === 'topen'){ TOPEN = v; TSHOW = null; TSTU = null; render(); return; }
   if(act === 'tstu'){ TSTU = v || null; TRESET = null; render(); scrollTo(0, 0); return; }
+  if(act === 'tq'){ if(v) toast(v); return; }
   if(act === 'tresetask'){ TRESET = v; render(); return; }
   if(act === 'treset'){ if(!v){ TRESET = null; render(); return; } tReset(v, a); return; }
   if(act === 'tnew'){ const f = $('#tnewf'); if(f){ f.hidden = !f.hidden; if(!f.hidden) f.scrollIntoView({behavior:'smooth', block:'center'}); } return; }
