@@ -807,7 +807,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612251238';
+const APP_VER = '202612251409';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1656,7 +1656,7 @@ V.me = () => {
  <div class="mehead"><label class="mephoto" title="${st.photo ? 'غيّر صورتك' : 'أضف صورة'}">${st.photo ? `<img src="${st.photo}" alt="صورتك">` : '<span class="mpe" aria-hidden="true"></span>'}<input type="file" accept="image/*" id="photoin" aria-label="${st.photo ? 'غيّر صورتك' : 'أضف صورة'}"><i class="mpb" aria-hidden="true">${st.photo ? '✎' : '+'}</i></label>${st.photo ? '<button type="button" class="mprm" data-act="photorm">أزل الصورة</button>' : ''}
   <div><h1 class="rq">${esc(st.name)}</h1><span>${st.gender === 'girl' ? 'قارئة' : st.gender === 'boy' ? 'قارئ' : 'قارئ سُهيل'} ${st.pre ? `<b style="color:${tier.ink}">${tier.n}</b> · الدرجة ${AR(st.level)} · ` : ''}${esc(st.school || '')}</span></div></div>
 
- ${!st.pre ? `<div class="mecard" style="background:var(--sky)"><div><h2>${st.preP1 ? 'أكمل اختبار البداية' : 'ابدأ باختبار البداية'}</h2><span class="muted">${st.preP1 ? '' : 'نصٌّ قصير واثنا عشر سؤالًا، لنعرف درجتك ونختار لك الكتب المناسبة.'}</span></div><button class="btn" data-act="start" data-id="pre">${st.preP1 ? 'أكمل الاختبار' : 'ابدأ الاختبار'}</button></div>` : ''}
+ ${!st.pre ? `<div class="mecard" style="background:var(--sky)"><div><h2>${st.preP1 ? 'أكمل اختبار البداية' : 'ابدأ باختبار البداية'}</h2><span class="muted">${st.preP1 ? '' : 'نصّان قصيران وستّة عشر سؤالًا، لنعرف درجتك ونختار لك الكتب المناسبة.'}</span></div><button class="btn" data-act="start" data-id="pre">${st.preP1 ? 'أكمل الاختبار' : 'ابدأ الاختبار'}</button></div>` : ''}
  ${postAvailable(st) ? `<div class="mecard" style="background:var(--butter)"><div><h2>${st.postP1 ? 'أكمل اختبار النهاية' : 'اختبار النهاية مفتوح'}</h2><span class="muted">${st.postP1 ? 'بقي النصّ الثاني.' : 'لترى كم كبر فهمك منذ البداية.'}</span></div><button class="btn" data-act="start" data-id="post">${st.postP1 ? 'أكمل الاختبار' : 'ابدأ الاختبار'}</button></div>` : ''}
  ${delayedAvailable(st) ? `<div class="mecard" style="background:var(--sage)"><div><h2>${st.delayedP1 ? 'أكمل اختبار المتابعة' : 'اختبار المتابعة مفتوح'}</h2><span class="muted">${st.delayedP1 ? 'بقي النصّ الثاني.' : 'لنعرف هل بقي ما تعلّمته.'}</span></div><button class="btn" data-act="start" data-id="delayed">${st.delayedP1 ? 'أكمل الاختبار' : 'ابدأ الاختبار'}</button></div>` : ''}
 
