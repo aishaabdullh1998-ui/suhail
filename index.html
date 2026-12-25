@@ -807,7 +807,7 @@ h3,.wc h3{font-size:17px!important;line-height:1.5!important}
 </style>
 
 <script>
-const APP_VER = '202612241810';
+const APP_VER = '202612251234';
 async function verCheck(onLoad){ try{ if(!/github\.io$/.test(location.hostname)) return; if(!onLoad && location.hash === '#read') return;
   const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); const j = await r.json();
   if(j.v && j.v !== APP_VER && sessionStorage.getItem('suhail-upd') !== j.v){ sessionStorage.setItem('suhail-upd', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); } }catch(e){} }
@@ -1542,7 +1542,7 @@ function tStudent(s, c){
   const chart = `<div class="dk-card"><div class="dk-h"><h2>رحلة ${first(s.name)} في القراءة</h2><span>دقّته في كلّ نصّ</span></div>${tChart(log, pre)}<p class="dk-story">${story}</p></div>`;
   const pr = s.pr || {}, p0 = s.p0 || {};
   const proc = `<div class="dk-card"><div class="dk-h"><h2>عند البداية، والآن</h2><span>العمليات الأربع</span></div><div class="dk-pp">
-   ${[1,2,3,4].map(k => { const a = tNum(p0[k]), b = tRate(pr[k]), d = a !== null && b !== null ? b - a : null; return `<div class="dk-pr"><span>${TPN[k]}</span><div class="dk-two"><div class="dk-bar"><i style="width:${a ?? 0}%;background:#d9cfc1"></i></div><div class="dk-bar"><i style="width:${b ?? 0}%;background:${TPC[k]}"></i></div></div><span class="dk-pct">${a === null ? '—' : AR(a)}<br><b style="color:${TPC[k]}">${b === null ? '—' : AR(b) + '٪'}</b></span><em class="dk-d ${d === null ? '' : d >= 5 ? 'up' : d <= -5 ? 'dn' : ''}">${d === null ? '' : d >= 5 ? '▲ ' + AR(d) : d <= -5 ? '▼ ' + AR(-d) : '='}</em></div>`; }).join('')}</div>
+   ${[1,2,3,4].map(k => { const a = tNum(p0[k]), b = k === 4 && s.p4 !== '' && s.p4 !== undefined && s.p4 !== null ? tNum(s.p4) : tRate(pr[k]), d = a !== null && b !== null ? b - a : null; return `<div class="dk-pr"><span>${TPN[k]}</span><div class="dk-two"><div class="dk-bar"><i style="width:${a ?? 0}%;background:#d9cfc1"></i></div><div class="dk-bar"><i style="width:${b ?? 0}%;background:${TPC[k]}"></i></div></div><span class="dk-pct">${a === null ? '—' : AR(a)}<br><b style="color:${TPC[k]}">${b === null ? '—' : AR(b) + '٪'}</b></span><em class="dk-d ${d === null ? '' : d >= 5 ? 'up' : d <= -5 ? 'dn' : ''}">${d === null ? '' : d >= 5 ? '▲ ' + AR(d) : d <= -5 ? '▼ ' + AR(-d) : '='}</em></div>`; }).join('')}</div>
    <div class="dk-lg"><span class="dk-key" style="background:#d9cfc1"></span>اختبار البداية · <span class="dk-key" style="background:#3c5a73"></span>أسئلة النصوص حتّى اليوم</div></div>`;
   const sk = Object.entries(s.sk || {}).filter(([k, x]) => SK[k] && x[1] >= 3).map(([k, x]) => ({k, v: tRate(x), n: x[1]})).sort((a, b) => b.v - a.v);
   let sw;

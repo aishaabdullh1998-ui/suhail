@@ -31,12 +31,13 @@ const COLS = [
   ['p1','أجد المعلومة٪'], ['p2','أستنتج٪'], ['p3','أحلّل٪'], ['early','أوّل ٣ نصوص٪'], ['recent','آخر ٣ نصوص٪'],
   ['week','إنجاز هذا الأسبوع'], ['plan','الخطّة'], ['words','الكلمات التي جمعها'], ['cls','رمز الصف'], ['teacher','المعلّمة'], ['updated','آخر تحديث'],
   ['preQ1','بداية س١ (أجد: المعلومة الصريحة)'], ['preQ2','بداية س٢ (أجد: المعلومة الصريحة)'], ['preQ3','بداية س٣ (أحلّل: الصورة الفنية)'], ['preQ4','بداية س٤ (أستنتج: السبب والنتيجة)'], ['preQ5','بداية س٥ (أستنتج: السبب والنتيجة)'], ['preQ6','بداية س٦ (أحلّل: بناء النص)'], ['preQ7','بداية س٧ (أقيّم: الحكم بدليل)'], ['preQ8','بداية س٨ (أجد: المعلومة الصريحة)'], ['preQ9','بداية س٩ (أستنتج: ما لم يُقَل صراحة)'], ['preQ10','بداية س١٠ (أستنتج: السبب والنتيجة)'], ['preQ11','بداية س١١ (أستنتج: ما لم يُقَل صراحة)'], ['preQ12','بداية س١٢ (أحلّل: المقارنة)'], ['preQ13','بداية س١٣ (أحلّل: تتبّع الأحداث)'], ['preQ14','بداية س١٤ (أحلّل: الفكرة والربط)'], ['preQ15','بداية س١٥ (أقيّم: الحكم بدليل)'], ['preQ16','بداية س١٦ (أقيّم: غرض الكاتب)'],
-  ['postQ1','نهاية س١ (أجد: المعلومة الصريحة)'], ['postQ2','نهاية س٢ (أجد: المعلومة الصريحة)'], ['postQ3','نهاية س٣ (أحلّل: الصورة الفنية)'], ['postQ4','نهاية س٤ (أستنتج: السبب والنتيجة)'], ['postQ5','نهاية س٥ (أستنتج: السبب والنتيجة)'], ['postQ6','نهاية س٦ (أحلّل: بناء النص)'], ['postQ7','نهاية س٧ (أقيّم: الحكم بدليل)'], ['postQ8','نهاية س٨ (أجد: المعلومة الصريحة)'], ['postQ9','نهاية س٩ (أستنتج: ما لم يُقَل صراحة)'], ['postQ10','نهاية س١٠ (أستنتج: السبب والنتيجة)'], ['postQ11','نهاية س١١ (أستنتج: ما لم يُقَل صراحة)'], ['postQ12','نهاية س١٢ (أحلّل: المقارنة)'], ['postQ13','نهاية س١٣ (أحلّل: تتبّع الأحداث)'], ['postQ14','نهاية س١٤ (أحلّل: الفكرة والربط)'], ['postQ15','نهاية س١٥ (أقيّم: الحكم بدليل)'], ['postQ16','نهاية س١٦ (أقيّم: غرض الكاتب)']
+  ['postQ1','نهاية س١ (أجد: المعلومة الصريحة)'], ['postQ2','نهاية س٢ (أجد: المعلومة الصريحة)'], ['postQ3','نهاية س٣ (أحلّل: الصورة الفنية)'], ['postQ4','نهاية س٤ (أستنتج: السبب والنتيجة)'], ['postQ5','نهاية س٥ (أستنتج: السبب والنتيجة)'], ['postQ6','نهاية س٦ (أحلّل: بناء النص)'], ['postQ7','نهاية س٧ (أقيّم: الحكم بدليل)'], ['postQ8','نهاية س٨ (أجد: المعلومة الصريحة)'], ['postQ9','نهاية س٩ (أستنتج: ما لم يُقَل صراحة)'], ['postQ10','نهاية س١٠ (أستنتج: السبب والنتيجة)'], ['postQ11','نهاية س١١ (أستنتج: ما لم يُقَل صراحة)'], ['postQ12','نهاية س١٢ (أحلّل: المقارنة)'], ['postQ13','نهاية س١٣ (أحلّل: تتبّع الأحداث)'], ['postQ14','نهاية س١٤ (أحلّل: الفكرة والربط)'], ['postQ15','نهاية س١٥ (أقيّم: الحكم بدليل)'], ['postQ16','نهاية س١٦ (أقيّم: غرض الكاتب)'],
+  ['p4','أقيّم٪ (من تقييم المعلّمة ونصوص الاختيار)']
 ];
 const LCOLS = [
   ['key','المفتاح'], ['id','المعرّف'], ['name','الاسم'], ['text','النص'], ['section','القسم'], ['tl','درجة النص'], ['date','التاريخ'], ['n','ترتيبه في رحلة الطالب'],
-  ['acc','الدقّة من المحاولة الأولى٪'], ['f1','أجد٪'], ['f2','أستنتج٪'], ['f3','أربط٪'], ['ev','إصابة الدليل٪'], ['hq','أسئلة احتاجت تلميحًا'], ['qn','عدد الأسئلة'],
-  ['min','الدقائق'], ['wc','كلمات فتح معناها'], ['lvl','درجة الطالب يومها'], ['extra','قراءة زائدة على الخطّة'], ['joy','المتعة (٣ ممتع، ١ صعب)'], ['tts','استمع إلى النص (١/٠)']
+  ['acc','الدقّة من المحاولة الأولى٪'], ['f1','أجد٪'], ['f2','أستنتج٪'], ['f3','أحلّل٪'], ['ev','إصابة الدليل٪'], ['hq','أسئلة احتاجت تلميحًا'], ['qn','عدد الأسئلة'],
+  ['min','الدقائق'], ['wc','كلمات فتح معناها'], ['lvl','درجة الطالب يومها'], ['extra','قراءة زائدة على الخطّة'], ['joy','المتعة (٣ ممتع، ١ صعب)'], ['tts','استمع إلى النص (١/٠)'], ['f4','أقيّم٪']
 ];
 const TCOLS = [
   ['key','المفتاح'], ['id','المعرّف'], ['cls','رمز الصف'], ['text','النص'], ['tl','درجة النص'], ['n','ترتيب النص'], ['qi','رقم السؤال'],
@@ -50,6 +51,24 @@ const propJ_ = (k, d) => { try { return JSON.parse(PropertiesService.getScriptPr
 const propSet_ = (k, v) => PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(v));
 function ansSheet_() { const a = sh_('إجابات مكتوبة'); if (String(a.getRange(1, 9).getValue()) !== ACOLS[8]) a.getRange(1, 9, 1, 2).setValues([[ACOLS[8], ACOLS[9]]]).setFontWeight('bold').setBackground('#f3ead9'); return a; }
 const gnum_ = v => { const i = GRADES.indexOf(String(v)); if (i > -1) return i; const m = String(v).match(/^[0-9٠-٩]/); return m ? '0123456789٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]) % 10 : null; };
+/* أقيّم أثناء القراءة: الإجابة المكتوبة صحيحة إذا قيّمتها المعلّمة ٢ أو ٣، وتُضمّ إليها أسئلة «أقيّم» ذات الاختيار من المحاولة الأولى.
+   لا تُحسب الإجابة التي لم تُقيَّم بعد. */
+function p4Stats_(id, extra) {
+  id = String(id); const res = { all: [0, 0], t: {} };
+  const add = (tid, ok) => { res.all[0] += ok; res.all[1]++; const b = res.t[tid] = res.t[tid] || [0, 0]; b[0] += ok; b[1]++; };
+  const a = sh_('إجابات مكتوبة');
+  if (a && a.getLastRow() > 1) a.getDataRange().getValues().slice(1).forEach(r => { const k = String(r[0]).split('|'); if (k[0] !== id || String(r[7]) === '') return;
+    const g = gnum_(r[7]); if (g === null) return; add(k[1], g >= 2 ? 1 : 0); });
+  const t = sh_('المحاولات'), ix = k => TCOLS.findIndex(c => c[0] === k), seen = {};
+  if (t && t.getLastRow() > 1) t.getDataRange().getValues().slice(1).forEach(r => { if (String(r[ix('id')]) !== id || Number(r[ix('p')]) !== 4 || Number(r[ix('try')]) !== 1 || r[ix('t')] === 'دليل') return;
+    const k = String(r[0]); if (seen[k]) return; seen[k] = 1; add(String(r[ix('text')]), Number(r[ix('ok')]) ? 1 : 0); });
+  // محاولات وصلت في هذه المزامنة ولم تُكتب بعد
+  (extra || []).forEach(x => { if (String(x.id) !== id || Number(x.p) !== 4 || Number(x.try) !== 1 || x.t === 'دليل' || seen[x.key]) return; seen[x.key] = 1; add(String(x.text), Number(x.ok) ? 1 : 0); });
+  return res;
+}
+const pct_ = b => b && b[1] ? Math.round(b[0] / b[1] * 100) : '';
+// رقم الاختبار يُعرف من عدد البنود: الإصدار الثاني ١٦ بندًا، والقديم ١٢
+const formOf_ = it => { const n = String(it || '').replace(/[^01]/g, '').length; return n === 16 ? 'الإصدار ٢ (١٦ بندًا)' : n ? 'القديم (' + String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) + ' بندًا)' : ''; };
 const P = {1:'أجد المعلومة', 2:'أستنتج', 3:'أحلّل وأربط', 4:'أقيّم وأبدع'};
 const SKN = {d:'المعلومة الصريحة', w:'معنى الكلمة من السياق', c:'السبب والنتيجة', f:'المشاعر والدوافع', i:'ما لم يُقَل صراحة',
   m:'الفكرة والربط', s:'بناء النص', a:'الصورة الفنية', k:'المقارنة', o:'تتبّع الأحداث',
@@ -85,6 +104,12 @@ function updateHeaders() {
     data.forEach(r => ['pre', 'post'].forEach(k => { const it = String(r[ix(k + 'Items')] || ''); for (let i = 0; i < 16; i++) r[ix(k + 'Q' + (i + 1))] = it[i] === undefined ? '' : Number(it[i]); }));
     s.getRange(2, 1, last - 1, head.length).setValues(data);
   }
+  const l = sh_('سجلّ القراءة'); if (l) l.getRange(1, 1, 1, LCOLS.length).setValues([LCOLS.map(c => c[1])]).setFontWeight('bold').setBackground('#f3ead9');
+  if (last > 1) { const ix = k => COLS.findIndex(c => c[0] === k), data = s.getRange(2, 1, last - 1, head.length).getValues();
+    data.forEach(r => [['preItems','preForm'], ['postItems','postForm'], ['delItems','delForm']].forEach(([it, fm]) => { r[ix(fm)] = formOf_(r[ix(it)]); }));
+    data.forEach(r => { r[ix('p4')] = pct_(p4Stats_(r[0]).all); });
+    s.getRange(2, 1, last - 1, head.length).setValues(data); }
+  codebook_();
   Logger.log('تمّ تحديث العناوين.');
 }
 
@@ -188,7 +213,7 @@ function doGet(e) {
     return out_({ ok: true, classes: mine.map(c => { const st = studs.filter(x => String(x.cls) === c.code), b = box(c.code);
       const top = Object.keys(b.titles).map(id => ({ id, t: b.titles[id].t, n: b.titles[id].n })).sort((x, y) => y.n - x.n).slice(0, 3);
       return { ...c, students: st.map(x => ({ id: String(x.id), name: x.name, user: x.user, pass: x.pass, texts: x.texts || 0, last: x.lastDate || '', pre: x.pre === '' ? null : x.pre, now: x.recent === '' || x.recent === undefined ? null : x.recent,
-        level: x.level, lvl0: x.lvl0, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [] }) })),
+        level: x.level, lvl0: x.lvl0, p4: x.p4, days: x.days || 0, p0: { 1: x.pre1, 2: x.pre2, 3: x.pre3, 4: x.pre4 }, ...(P[String(x.id)] || { pr: {}, sk: {}, all: [0,0], log: [] }) })),
         pr: b.pr, sk: b.sk, all: b.all, books: b.books, top, answers: ANS[c.code] || [],
         pre: { 1: avg(st, 'pre1'), 2: avg(st, 'pre2'), 3: avg(st, 'pre3'), 4: avg(st, 'pre4') }, preN: st.filter(x => x.pre !== '' && x.pre !== undefined).length }; }) });
   }
@@ -224,6 +249,12 @@ function doPost(e) {
       const a = ansSheet_(); const k = a.getRange(1, 1, Math.max(a.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
       const i = k.indexOf(String(b.key)); if (i < 1) return out_({ ok: false });
       const g = Number(b.g); a.getRange(i + 1, 8, 1, 3).setValues([[g >= 0 && g <= 3 ? GRADES[g] : '', String(b.note || '').slice(0, 300), String(st.cls)]]);
+      // تحديث «أقيّم٪» للطالب وللنصّ فورًا
+      const P4 = p4Stats_(id), tid = String(b.key).split('|')[1];
+      const s = sh_('الطلاب'), si = s.getRange(1, 1, s.getLastRow(), 1).getValues().map(r => String(r[0])).indexOf(id);
+      if (si > 0) s.getRange(si + 1, COLS.findIndex(c => c[0] === 'p4') + 1).setValue(pct_(P4.all));
+      const l = sh_('سجلّ القراءة'), li = l.getRange(1, 1, Math.max(l.getLastRow(), 1), 1).getValues().map(r => String(r[0])).indexOf(id + '|' + tid);
+      if (li > 0) l.getRange(li + 1, LCOLS.length).setValue(pct_(P4.t[tid]));
       return out_({ ok: true });
     }
     if (b.action === 'tstu') return out_(tstu_(b));
@@ -235,14 +266,18 @@ function doPost(e) {
     const s = sh_('الطلاب');
     const ids = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getValues().map(r => String(r[0]));
     b.row.updated = new Date();
+    [['preItems','preForm'], ['postItems','postForm'], ['delItems','delForm']].forEach(([it, fm]) => { b.row[fm] = formOf_(b.row[it]); });
     ['pre', 'post'].forEach(k => { const it = String(b.row[k + 'Items'] || ''); for (let i = 0; i < 16; i++) b.row[k + 'Q' + (i + 1)] = it[i] === undefined ? '' : Number(it[i]); });
+    // تُكتب الإجابات أوّلًا ثمّ يُحسب «أقيّم» من تقييمات المعلّمة
+    const a = ansSheet_();
+    const keys = new Set(a.getRange(1, 1, Math.max(a.getLastRow(), 1), 1).getValues().map(r => String(r[0])));
+    (b.answers || []).forEach(x => { if (!keys.has(x.key)) a.appendRow([x.key, x.name, x.grade, x.text, x.q, x.a, x.date, '', '', x.cls || '']); });
+    const P4 = p4Stats_(b.row.id, b.attempts); b.row.p4 = pct_(P4.all);
+    (b.log || []).forEach(x => { x.f4 = pct_(P4.t[String(x.key).split('|')[1]]); });
     const vals = [COLS.map(c => { const v = b.row[c[0]] === undefined ? '' : b.row[c[0]]; return /Items$/.test(c[0]) && /^[01]+$/.test(String(v)) ? "'" + v : v; })];
     const at = ids.indexOf(String(b.row.id));
     if (at > 0) s.getRange(at + 1, 1, 1, COLS.length).setValues(vals); else s.appendRow(vals[0]);
 
-    const a = ansSheet_();
-    const keys = new Set(a.getRange(1, 1, Math.max(a.getLastRow(), 1), 1).getValues().map(r => String(r[0])));
-    (b.answers || []).forEach(x => { if (!keys.has(x.key)) a.appendRow([x.key, x.name, x.grade, x.text, x.q, x.a, x.date, '', '', x.cls || '']); });
     const myk = String(b.row.id) + '|', fb = [];
     a.getDataRange().getValues().slice(1).forEach(r => { if (String(r[0]).indexOf(myk) === 0 && String(r[7]) !== '') fb.push({ key: String(r[0]), g: gnum_(r[7]), note: String(r[8] || '') }); });
 
@@ -426,20 +461,19 @@ function analyze() {
   H('٤. بقاء الأثر: النهاية والمتابعة');
   pairHead(); pairRow('النهاية ← المتابعة', pp(exp, 'post', 'delayed')); pairRow('البداية ← المتابعة', pp(exp, 'pre', 'delayed')); gap();
 
-  H('٥. أداة القياس: ثبات النموذجين وتكافؤهما');
-  const items = { 'أ': [], 'ب': [] };
-  S.forEach(x => [['preItems', 'preForm'], ['postItems', 'postForm'], ['delItems', 'delForm']].forEach(([it, fm]) => {
-    const s = String(x[it] || '').replace(/[^01]/g, ''); if (s && items[x[fm]]) items[x[fm]].push(s.split('').map(Number)); }));
+  H('٥. أداة القياس: ثبات الاختبار وتحليل بنوده');
+  // يُحلَّل الاختبار الحاليّ (١٦ بندًا) فقط؛ نتائج الاختبار القديم لا تُخلط به
+  const V2 = 'الإصدار ٢ (١٦ بندًا)', items = { [V2]: [] };
+  S.forEach(x => ['preItems', 'postItems', 'delItems'].forEach(it => {
+    const s = String(x[it] || '').replace(/[^01]/g, ''); if (s.length === 16) items[V2].push(s.split('').map(Number)); }));
   R('النموذج', 'عدد التطبيقات', 'عدد البنود', 'معامل الثبات KR-20', 'التفسير');
-  ['أ', 'ب'].forEach(f => { const m = items[f].filter(r => r.length === (items[f][0] || []).length); const k = kr20_(m);
+  [V2].forEach(f => { const m = items[f]; const k = kr20_(m);
     R(f, m.length, m[0] ? m[0].length : '', f2_(k), k === null ? '' : k >= 0.7 ? 'ثبات مقبول' : 'ثبات منخفض: راجعي البنود الضعيفة أدناه'); });
-  const ff = welch_(S.filter(x => x.preForm === 'أ' && num_(x.pre) !== null).map(x => +x.pre), S.filter(x => x.preForm === 'ب' && num_(x.pre) !== null).map(x => +x.pre));
-  if (ff) R('تكافؤ النموذجين (درجات البداية)', `أ: ${f2_(ff.ma)} (ن ${ff.na})`, `ب: ${f2_(ff.mb)} (ن ${ff.nb})`, `الدلالة ${fp_(ff.p)}`, ff.p >= 0.05 ? 'النموذجان متكافئان' : 'أحد النموذجين أصعب');
   gap();
   H('تحليل البنود: الصعوبة والتمييز');
   R('النموذج', 'البند', 'المهارة', 'معامل الصعوبة (نسبة الإجابة الصحيحة)', 'معامل التمييز', 'الحكم');
-  ['أ', 'ب'].forEach(f => { const m = items[f].filter(r => r.length === (items[f][0] || []).length); if (m.length < 5) return;
-    const procs = [1, 1, 2, 2, 3, 3, 4, 4];
+  [V2].forEach(f => { const m = items[f]; if (m.length < 5) return;
+    const procs = [1, 1, 3, 2, 2, 3, 4, 1, 2, 2, 2, 3, 3, 3, 4, 4];
     for (let j = 0; j < m[0].length; j++) { const it = m.map(r => r[j]), rest = m.map(r => r.reduce((s, x) => s + x, 0) - r[j]); const p = mean_(it), d = pearson_(it, rest);
       const flag = p > 0.9 ? 'سهل جدًّا' : p < 0.2 ? 'صعب جدًّا' : d && d.r < 0.2 ? 'تمييز ضعيف: يُراجَع' : 'جيّد';
       R(f, j + 1, P[procs[j]] || '', f2_(p), d ? f2_(d.r) : '—', flag); } });
@@ -492,8 +526,9 @@ function analyze() {
 /* ---------------- ملفّ البحث دون أسماء ---------------- */
 function exportResearch() {
   const keep = ['grade', 'gender', 'group', 'gov', 'country', 'lvl0', 'level', 'pre', 'post', 'delayed', 'preForm', 'postForm', 'delForm', 'preDate', 'postDate', 'delDate',
-    'pre1', 'pre2', 'pre3', 'pre4', 'post1', 'post2', 'post3', 'post4', 'preItems', 'postItems', 'delItems', 'texts', 'days'];
-  const S = rows_(sh_('الطلاب'), COLS).filter(x => x.id && x.consent === 'نعم');
+    'pre1', 'pre2', 'pre3', 'pre4', 'post1', 'post2', 'post3', 'post4', 'preItems', 'postItems', 'delItems', 'texts', 'days', 'p1', 'p2', 'p3', 'p4'];
+  // تُستبعد الحسابات المحذوفة وحسابات التجربة
+  const S = rows_(sh_('الطلاب'), COLS).filter(x => x.id && x.consent === 'نعم' && !/محذوف/.test(String(x.cls)) && !/تجربة/.test(String(x.name)));
   const sch = {}; let si = 0; const LOG = {};
   rows_(sh_('سجلّ القراءة'), LCOLS).forEach(r => { (LOG[r.id] = LOG[r.id] || []).push(r); });
   const rows = S.map((x, i) => { if (x.school && !sch[x.school]) sch[x.school] = 'M' + String(++si).padStart(3, '0');
@@ -507,15 +542,18 @@ function exportResearch() {
 
 function codebook_() {
   const c = make_('دليل الأعمدة', ['العمود', 'المعنى', 'القيم']);
-  [['رمز الطالب', 'رمز لا يدلّ على الاسم', 'R0001…'], ['رمز المدرسة', 'رمز لا يدلّ على اسم المدرسة', 'M001…'],
+  [['رمز الطالب', 'رمز لا يدلّ على الاسم (في ورقة «للبحث»)', 'R0001…'], ['رمز المدرسة', 'رمز لا يدلّ على اسم المدرسة', 'M001…'],
    ['المجموعة', 'مجموعة البحث من ورقة «الصفوف»: سُهيل يحاور الطالب عند الخطأ، وبلا سُهيل لا مساعدة', 'سُهيل / بلا سُهيل'],
-   ['اختبار البداية/النهاية/المتابعة٪', 'نسبة الإجابات الصحيحة في الاختبار (٨ بنود)', '٠–١٠٠'],
-   ['نموذج البداية/النهاية', 'نموذجان متكافئان؛ نصف الطلاب يبدأ بـ(أ) والنصف بـ(ب) لضبط أثر النموذج', 'أ / ب'],
-   ['إجابات … بندًا بندًا', 'سلسلة من ٨ أرقام، ١ صحيحة و٠ خاطئة، بترتيب البنود. البندان ١–٢ أجد، ٣–٤ أستنتج، ٥–٦ أربط، ٧–٨ أحكم', '٠١٠١١٠٠١'],
-   ['بداية/نهاية: أجد، أستنتج، أربط، أحكم٪', 'الدرجة في كلّ مهارة من مهارات الفهم', '٠–١٠٠'],
-   ['الدرجة عند البداية / الآن', 'مستوى النصوص (١–٦) يحدّده اختبار البداية، ثمّ يتحرّك وحده: يصعد بعد نصّين بدقّة ٨٠٪ ويهبط بعد نصّين دون ٤٠٪', '١–٦'],
+   ['اختبار البداية/النهاية/المتابعة٪', 'نسبة الإجابات الصحيحة في الاختبار: نصّان (السلحفاة والبطّتان، والتاجر والحديد) و١٦ بندًا اختياريًّا', '٠–١٠٠'],
+   ['نموذج البداية/النهاية/المتابعة', 'رقم الاختبار، ويُعرف من عدد البنود. «القديم (١٢ بندًا)» نتيجة قبل تغيير الاختبار، ولا تُخلط بالإصدار الثاني', 'الإصدار ٢ (١٦ بندًا) / القديم (١٢ بندًا)'],
+   ['إجابات … بندًا بندًا', 'سلسلة من ١٦ رقمًا، ١ صحيحة و٠ خاطئة، بترتيب البنود. وكلّ بند له عمود مستقلّ (بداية س١ … س١٦) فيه عمليته ومهارته', '١١٠١…'],
+   ['بداية/نهاية: أجد، أستنتج، أحلّل، أقيّم٪', 'الدرجة في كلّ عملية من عمليات الفهم الأربع في الاختبار', '٠–١٠٠'],
+   ['أجد المعلومة٪ / أستنتج٪ / أحلّل٪', 'دقّة الطالب من المحاولة الأولى في أسئلة النصوص التي قرأها، لكلّ عملية', '٠–١٠٠'],
+   ['أقيّم٪ (من تقييم المعلّمة ونصوص الاختيار)', 'الإجابة المكتوبة صحيحة إذا قيّمتها المعلّمة ٢ (بدليل من النص) أو ٣ (بدليل ويعلّل)، وتُضمّ إليها أسئلة «أقيّم» ذات الاختيار. لا تُحسب الإجابة قبل تقييمها', '٠–١٠٠'],
+   ['الدرجة عند البداية / الآن', 'مستوى النصوص (١–٦) يحدّده اختبار البداية، ثمّ يتحرّك وحده بحسب دقّة الطالب', '١–٦'],
    ['عدد النصوص / أيّام القراءة', 'جرعة الاستخدام', 'عدد'],
-   ['متوسّط الدقّة في القراءة٪', 'نسبة الصواب من المحاولة الأولى في أسئلة النصوص', '٠–١٠٠'],
+   ['سجلّ القراءة', 'سطر لكلّ نصّ قرأه الطالب: الدقّة، وأجد وأستنتج وأحلّل وأقيّم، وإصابة الدليل، والتلميحات، والدقائق، والكلمات التي فتح معناها، والمتعة', ''],
+   ['المحاولات', 'سطر لكلّ محاولة إجابة: رقمها، وصحّتها، وهل جاءت بعد تلميح أو حوار سُهيل، وثوانيها، والمهارة الدقيقة. أسطر «دليل» لإصابة الدليل ولا مهارة لها', ''],
    ['متوسّط المتعة', 'تقدير الطالب للنصّ بعد قراءته', '١ صعب، ٢ عاديّ، ٣ ممتع']].forEach(r => c.appendRow(r));
 }
 
