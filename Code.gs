@@ -244,6 +244,7 @@ function doPost(e) {
   lock.waitLock(25000);
   try {
     const b = JSON.parse(e.postData.contents || '{}');
+    if (b.action === 'book') return out_(book_(b));
     if (b.action === 'register') return out_(register_(b));
     if (b.action === 'treg') return out_(treg_(b));
     if (b.action === 'tcls') return out_(tcls_(b));
@@ -583,3 +584,38 @@ const SCHOOLS_SEED = [{"n":"مدرسة الصلاح للصفوف (١-٤)","g":""
 
 
 /** شغّليها مرّة واحدة بعد لصق هذا الإصدار: تحدّث عناوين ورقة «الطلاب» وتضيف أعمدة الأسئلة دون أن تمسّ البيانات. */
+
+
+/* ================= رموز الكتيّب المطبوع =================
+   ورقة «أكواد الكتاب»: الرمز | الأجهزة | أوّل تفعيل | آخر دخول | معطّل | ملاحظات
+   تُلصق الرموز في عمود «الرمز» من الملفّ الذي يُسلَّم للمعلّمة (لا تُرفع الرموز إلى GitHub أبدًا).
+   لإيقاف رمز: اكتبي «نعم» في عمود «معطّل». ولإعادة تصفير أجهزته: امسحي خانة «الأجهزة». */
+const BOOK_MAX_DEV = 2;
+function bookSheet_() {
+  let s = sh_('أكواد الكتاب');
+  if (!s) s = make_('أكواد الكتاب', ['الرمز', 'الأجهزة', 'أوّل تفعيل', 'آخر دخول', 'معطّل', 'ملاحظات']);
+  return s;
+}
+function book_(b) {
+  const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const dev = String(b.dev || '').slice(0, 40);
+  if (code.length !== 8 || !dev) return { ok: false, msg: 'الرمز غير صحيح.' };
+  const s = bookSheet_(); const n = s.getLastRow();
+  if (n < 2) return { ok: false, msg: 'الرمز غير صحيح. تأكّد من كتابته كما في الملصق.' };
+  const v = s.getRange(2, 1, n - 1, 5).getValues();
+  for (let i = 0; i < v.length; i++) {
+    if (String(v[i][0]).toUpperCase().replace(/[^A-Z0-9]/g, '') !== code) continue;
+    const row = i + 2;
+    if (String(v[i][4]).trim() === 'نعم') return { ok: false, revoked: true, msg: 'هذا الرمز موقوف. تواصل مع المعلّمة.' };
+    const devs = String(v[i][1] || '').split(',').map(x => x.trim()).filter(Boolean);
+    const now = new Date();
+    if (devs.indexOf(dev) < 0) {
+      if (devs.length >= BOOK_MAX_DEV) return { ok: false, msg: 'استُعمل هذا الرمز على جهازين. تواصل مع المعلّمة إن غيّرت جهازك.' };
+      devs.push(dev); s.getRange(row, 2).setValue(devs.join(','));
+      if (!v[i][2]) s.getRange(row, 3).setValue(now);
+    }
+    s.getRange(row, 4).setValue(now);
+    return { ok: true };
+  }
+  return { ok: false, msg: 'الرمز غير صحيح. تأكّد من كتابته كما في الملصق.' };
+}
